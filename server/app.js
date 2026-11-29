@@ -1,11 +1,30 @@
 const Koa = require('koa');
 const Router = require('@koa/router');
+const { bodyParser } = require('@koa/bodyparser');
+const { requireObjectBody, requireString } = require('./validation');
+
 
 const app = new Koa();
+app.use(bodyParser());
+
 const router = new Router({ prefix: '/api' });
 
 router.get('/', (ctx) => {
   ctx.body = { message: 'Hello, world!' };
+});
+
+
+router.post('/auth/login', async (ctx) => {
+  const body = requireObjectBody(ctx.request.body);
+  const username = requireString(body.username, 'username').toLowerCase();
+  if (typeof body.password !== 'string' || body.password.length === 0) {
+    throw badRequest('INVALID_INPUT', 'Password must be a non-empty string.');
+  }
+
+  ctx.status = 200;
+
+
+  console.log(body)
 });
 
 // API endpoints:
