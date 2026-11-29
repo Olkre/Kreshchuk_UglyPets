@@ -29,6 +29,36 @@ router.post('/auth/login', async (ctx) => {
   console.log(body)
 });
 
+// POST /api/auth/register - Create an account
+router.post('/auth/register', async (ctx) => {
+  const body = requireObjectBody(ctx.request.body);
+  const username = requireString(body.username, 'username').toLowerCase();
+  const password = requireString(body.password, 'password');
+  if (typeof body.password !== 'string' || body.password.length === 0) {
+    throw badRequest('INVALID_INPUT', 'Password must be a non-empty string.');
+  }
+
+  // check if the username exists
+  const user = ctx.db
+    .prepare('SELECT username FROM users WHERE username = ?')
+    .get(username);
+
+  if (user) {
+    throw badRequest('INVALID_INPUT', 'The username already exists');
+  }
+
+  const bcrypt = require('bcryptjs');
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  ctx.db
+    .prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)')
+    .run(username, passwordHash);
+
+  ctx.status = 200;
+
+  console.log("added user for ", username)
+});
+
 router.get('/pets', (ctx) => {
   const pets = ctx.db
     .prepare(`
@@ -42,7 +72,6 @@ router.get('/pets', (ctx) => {
 });
 
 // API endpoints:
-// POST /api/auth/register - Create an account
 // POST /api/auth/login - Sign in
 // GET  /api/pets - List pets, newest first (auth required)
 // POST /api/pets - Add a pet with a photo (auth required)
