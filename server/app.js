@@ -2,10 +2,13 @@ const Koa = require('koa');
 const Router = require('@koa/router');
 const { bodyParser } = require('@koa/bodyparser');
 const { requireObjectBody, requireString } = require('./validation');
+const { openDatabase } = require('./db');
 
-
+const db = openDatabase();
 const app = new Koa();
+app.context.db = db;
 app.use(bodyParser());
+
 
 const router = new Router({ prefix: '/api' });
 
@@ -23,8 +26,19 @@ router.post('/auth/login', async (ctx) => {
 
   ctx.status = 200;
 
-
   console.log(body)
+});
+
+router.get('/pets', (ctx) => {
+  const pets = ctx.db
+    .prepare(`
+      SELECT id, created_at
+      FROM pets
+      ORDER BY created_at DESC, id DESC
+    `)
+    .all();
+
+  ctx.body = { pets };
 });
 
 // API endpoints:
