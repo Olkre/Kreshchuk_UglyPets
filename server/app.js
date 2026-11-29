@@ -2,6 +2,7 @@ const Koa = require('koa');
 const Router = require('@koa/router');
 const { bodyParser } = require('@koa/bodyparser');
 const { requireObjectBody, requireString } = require('./validation');
+const { badRequest } = require('./errors');
 const { openDatabase } = require('./db');
 
 const db = openDatabase();
@@ -11,22 +12,40 @@ app.use(bodyParser());
 
 
 const router = new Router({ prefix: '/api' });
+const upload = new Router({ prefix: '/uploads' });
 
 router.get('/', (ctx) => {
   ctx.body = { message: 'Hello, world!' };
 });
 
-
+// POST /api/auth/login - Sign in
 router.post('/auth/login', async (ctx) => {
   const body = requireObjectBody(ctx.request.body);
+
   const username = requireString(body.username, 'username').toLowerCase();
+  const password = requireString(body.password, 'password');
+
   if (typeof body.password !== 'string' || body.password.length === 0) {
     throw badRequest('INVALID_INPUT', 'Password must be a non-empty string.');
   }
 
-  ctx.status = 200;
+  // check if the username exists
+  const user = ctx.db
+    .prepare('SELECT username, password_hash FROM users WHERE username = ?')
+    .get(username);
 
-  console.log(body)
+  if (!user) {
+    throw badRequest('INVALID_INPUT', 'The user with this username does not exist');
+  }
+
+  const bcrypt = require('bcryptjs');
+
+
+  if (!(await bcrypt.compare(password, user.password_hash))) {
+    throw badRequest('INVALID_INPUT', 'Wrong username or password.');
+  }
+
+  ctx.status = 200;
 });
 
 // POST /api/auth/register - Create an account
@@ -55,14 +74,13 @@ router.post('/auth/register', async (ctx) => {
     .run(username, passwordHash);
 
   ctx.status = 200;
-
-  console.log("added user for ", username)
 });
 
+// GET  /api/pets - List pets, newest first (auth required)
 router.get('/pets', (ctx) => {
   const pets = ctx.db
     .prepare(`
-      SELECT id, created_at
+      SELECT id, name, created_at
       FROM pets
       ORDER BY created_at DESC, id DESC
     `)
@@ -71,13 +89,33 @@ router.get('/pets', (ctx) => {
   ctx.body = { pets };
 });
 
-// API endpoints:
-// POST /api/auth/login - Sign in
-// GET  /api/pets - List pets, newest first (auth required)
 // POST /api/pets - Add a pet with a photo (auth required)
+router.post('/pets', async (ctx) => {
+  const body = requireObjectBody(ctx.request.body);
+  const image = requireString(body.image, 'image');
+
+  // auth users data
+  // put the image in the right folder with the correct id
+
+  const petId = ctx.db
+    .prepare('INSERT INTO pets (user_id) VALUES (?)')
+    .run(userId);
+
+  ctx.status = 200;
+});
+
+
 // PUT  /api/pets/:id/vote - Vote for a pet (auth required)
 // GET  /api/leaderboard - Get the top 10 pets (auth required)
+
+
+
 // GET  /uploads/:filename - Retrieve a photo (public)
+upload.get('/uploads/<id>', (ctx) => {
+  // return the image body based on the id version
+
+});
+
 
 
 app.use(router.routes());
