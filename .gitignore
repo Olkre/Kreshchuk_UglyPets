@@ -2,7 +2,8 @@
 EXPECTATIONS.md
 /server/referenceapp
 /android/.idea
+/server/data/uglypets.db-wal
+/server/data/uglypets.db-shm
 server/data/uglypets.db-shm
 server/data/uglypets.db-wal
-server/data/uglypets.db-wal
-server/data/uglypets.db-shm
+server/.env

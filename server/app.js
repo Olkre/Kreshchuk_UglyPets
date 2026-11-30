@@ -2,8 +2,10 @@ const Koa = require('koa');
 const Router = require('@koa/router');
 const { bodyParser } = require('@koa/bodyparser');
 const { requireObjectBody, requireString } = require('./validation');
-const { badRequest } = require('./errors');
+const { badRequest, unauthenticated } = require('./errors');
 const { openDatabase } = require('./db');
+
+const { createToken, validateToken } = require('./auth');
 
 const db = openDatabase();
 const app = new Koa();
@@ -35,17 +37,22 @@ router.post('/auth/login', async (ctx) => {
     .get(username);
 
   if (!user) {
-    throw badRequest('INVALID_INPUT', 'The user with this username does not exist');
+    throw unauthenticated('This username doesnt exist');
   }
 
   const bcrypt = require('bcryptjs');
 
-
   if (!(await bcrypt.compare(password, user.password_hash))) {
-    throw badRequest('INVALID_INPUT', 'Wrong username or password.');
+    throw unauthenticated('Wrong username or password.');
   }
 
-  ctx.status = 200;
+  console.log(username + " signed in successfully")
+
+  ctx.body = {
+    token: createToken(user.id),
+    user: { id: user.id, username: user.username },
+  };
+
 });
 
 // POST /api/auth/register - Create an account

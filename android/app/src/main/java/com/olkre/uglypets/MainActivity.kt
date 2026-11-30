@@ -1,6 +1,7 @@
 package com.olkre.uglypets
 
 import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.widget.Button
@@ -62,14 +63,28 @@ class MainActivity : AppCompatActivity() {
                 url,
                 body,
                 { response ->
-                    if (response.getString("success") == "true") {
-                        Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show()
-                    } else {
-                        AlertDialog.Builder(this)
-                            .setTitle("Wrong credentials for $username")
-                            .setPositiveButton("OK", null)
-                            .show()
+                    val token = response.optString("token")
+                    if (token.isBlank()) {
+                        Toast.makeText(this, "Login failed", Toast.LENGTH_SHORT).show()
+                        return@JsonObjectRequest
                     }
+
+                    Toast.makeText(this, "Login succeeded: $token", Toast.LENGTH_SHORT).show()
+
+
+                    val user = response.optString("token")
+
+                    // successful login:
+                    val username = response
+                        .getJSONObject("user")
+                        .getString("username")
+
+
+                    val intent = Intent(this, HomeActivity::class.java)
+                    intent.putExtra("username", username)
+                    startActivity(intent)
+
+
                 },
                 { error ->
                     AlertDialog.Builder(this)
@@ -126,6 +141,10 @@ class MainActivity : AppCompatActivity() {
             )
             request.setShouldCache(false)
             queue.add(request)
+
+            val intent = Intent(this, HomeActivity::class.java)
+            intent.putExtra("title", "test")
+            startActivity(intent)
         }
     }
 }
