@@ -1,8 +1,8 @@
 const Koa = require('koa');
 const Router = require('@koa/router');
-const { bodyParser } = require('@koa/bodyparser');
 const { requireObjectBody, requireString } = require('./validation');
 const { badRequest, unauthenticated } = require('./errors');
+const { bodyParser } = require('@koa/bodyparser');
 const { openDatabase } = require('./db');
 
 const { createToken, validateToken } = require('./auth');
@@ -28,7 +28,10 @@ router.post('/auth/login', async (ctx) => {
   const password = requireString(body.password, 'password');
 
   if (typeof body.password !== 'string' || body.password.length === 0) {
-    throw badRequest('INVALID_INPUT', 'Password must be a non-empty string.');
+    // throw badRequest('INVALID_INPUT', 'Password must be a non-empty string.');
+    ctx.status = 401;
+    ctx.body = { error: 'Please include at least 1 character in the password' };
+    return;
   }
 
   // check if the username exists
@@ -37,13 +40,19 @@ router.post('/auth/login', async (ctx) => {
     .get(username);
 
   if (!user) {
-    throw unauthenticated('This username doesnt exist');
+    //throw unauthenticated('This username doesnt exist');
+    ctx.status = 401;
+    ctx.body = { error: 'User with this username doesnt exist' };
+    return;
   }
 
   const bcrypt = require('bcryptjs');
 
   if (!(await bcrypt.compare(password, user.password_hash))) {
-    throw unauthenticated('Wrong username or password.');
+    // throw unauthenticated('Wrong username or password.');
+    ctx.status = 401;
+    ctx.body = { error: 'Wrong username or password' };
+    return;
   }
 
   console.log(username + " signed in successfully")
@@ -65,22 +74,26 @@ router.post('/auth/register', async (ctx) => {
   }
 
   // check if the username exists
-  const user = ctx.db
+  const existingUser = ctx.db
     .prepare('SELECT username FROM users WHERE username = ?')
     .get(username);
 
-  if (user) {
+  if (existingUser) {
     throw badRequest('INVALID_INPUT', 'The username already exists');
   }
 
   const bcrypt = require('bcryptjs');
   const passwordHash = await bcrypt.hash(password, 12);
 
-  ctx.db
-    .prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)')
-    .run(username, passwordHash);
+  const user = ctx.db
+    .prepare('INSERT INTO users (username, password_hash) VALUES (?, ?) RETURNING id, username')
+    .get(username, passwordHash);
 
-  ctx.status = 200;
+  ctx.body = {
+    token: createToken(user.id),
+    user: { id: user.id, username: user.username },
+  };
+
 });
 
 // GET  /api/pets - List pets, newest first (auth required)

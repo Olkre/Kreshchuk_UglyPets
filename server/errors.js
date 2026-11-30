@@ -26,7 +26,6 @@ async function errorHandler(ctx, next) {
     ctx.status = status;
     ctx.body = {
       error: {
-        code: isAppError ? error.code : 'INTERNAL_ERROR',
         message: isAppError ? error.message : 'An unexpected error occurred.',
       },
     };
