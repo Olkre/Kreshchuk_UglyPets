@@ -1,5 +1,6 @@
 package com.olkre.uglypets
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
@@ -11,6 +12,7 @@ import org.w3c.dom.Text
 
 class HomeActivity : AppCompatActivity() {
     private lateinit var logoutButton: Button
+    private lateinit var addpetButton: Button
     private lateinit var greetingText: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,6 +22,7 @@ class HomeActivity : AppCompatActivity() {
 
 
         logoutButton = findViewById(R.id.logoutButton)
+        addpetButton = findViewById(R.id.addpetButton)
         greetingText = findViewById(R.id.greetingText)
 
         val username = intent.getStringExtra("username")
@@ -31,6 +34,12 @@ class HomeActivity : AppCompatActivity() {
         logoutButton.setOnClickListener {
             finish()
         }
+
+        addpetButton.setOnClickListener {
+            val intent = Intent(this, AddPetActivity::class.java)
+            startActivity(intent)
+        }
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
