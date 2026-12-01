@@ -16,6 +16,7 @@ import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
 import org.json.JSONObject
 import androidx.core.content.edit
+import com.olkre.uglypets.ApiConfig.baseApi
 
 class MainActivity : AppCompatActivity() {
     private lateinit var usernameInput: EditText
@@ -27,6 +28,26 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+
+        // check if user is signed in
+        val token = getSharedPreferences("session", MODE_PRIVATE)
+            .getString("token", null)
+
+        val savedUsername = getSharedPreferences("session", MODE_PRIVATE)
+            .getString("username", null)
+
+        if (!token.isNullOrBlank()) {
+            val intent = Intent(this, HomeActivity::class.java)
+
+            if(!savedUsername.isNullOrBlank()) {
+                intent.putExtra("username", savedUsername)
+            }
+            startActivity(intent)
+
+            finish()
+            return
+        }
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -66,7 +87,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        var url = "http://10.0.2.2:3000/api/auth/" + authType
+        var url = baseApi + "/api/auth/" + authType
 
         val body = JSONObject().apply {
             put("username", username)
@@ -94,6 +115,13 @@ class MainActivity : AppCompatActivity() {
                 // successful auth:
                 val user = response.getJSONObject("user")
                 val username = user.getString("username")
+
+                getSharedPreferences("session", MODE_PRIVATE)
+                    .edit {
+                        putString("token", token)
+                        putString("username", username)
+                    }
+
 
 
                 val intent = Intent(this, HomeActivity::class.java)

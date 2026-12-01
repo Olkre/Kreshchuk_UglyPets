@@ -6,6 +6,7 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import org.w3c.dom.Text
@@ -32,6 +33,12 @@ class HomeActivity : AppCompatActivity() {
 
 
         logoutButton.setOnClickListener {
+            getSharedPreferences("session", MODE_PRIVATE)
+                .edit {
+                    remove("token")
+                }
+
+
             finish()
         }
 

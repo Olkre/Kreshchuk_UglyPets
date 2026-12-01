@@ -17,6 +17,7 @@ import com.android.volley.DefaultRetryPolicy
 import com.android.volley.Request
 import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
+import com.olkre.uglypets.ApiConfig.baseApi
 import org.json.JSONObject
 
 class AddPetActivity : AppCompatActivity() {
@@ -87,7 +88,7 @@ class AddPetActivity : AppCompatActivity() {
 
             val request = JsonObjectRequest(
                 Request.Method.POST,
-                "http://10.0.2.2:3000/api/pets",
+                "$baseApi/api/pets",
                 body,
                 { response ->
                     finish()
