@@ -20,11 +20,25 @@ function createToken(userId) {
 
 function validateToken(token) {
   try {
-    jwt.verify(token, JWT_SECRET, { algorithm: 'HS256' })
+    return jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
   } catch {
-    throw unauthenticated;
-    return null;
+    throw unauthenticated();
   }
 }
 
-module.exports = { createToken, validateToken };
+async function requireAuth(ctx, next) {
+  // break down the saved token into props
+  const [scheme, token, ...extra] = ctx.get('authorization').trim().split(/\s+/);
+
+  if (scheme?.toLowerCase() !== 'bearer' || !token || extra.length > 0) {
+    throw unauthenticated();
+  }
+
+  // extract the user id from the token
+  const claims = validateToken(token);
+  ctx.state.userId = Number(claims.sub);
+
+  await next();
+}
+
+module.exports = { createToken, validateToken, requireAuth };

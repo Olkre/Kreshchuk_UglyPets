@@ -7,7 +7,7 @@ const { openDatabase } = require('./db');
 
 const pictures = require("./pictures");
 
-const { createToken, validateToken } = require('./auth');
+const { createToken, requireAuth } = require('./auth');
 
 const db = openDatabase();
 const app = new Koa();
@@ -38,7 +38,7 @@ router.post('/auth/login', async (ctx) => {
 
   // check if the username exists
   const user = ctx.db
-    .prepare('SELECT username, password_hash FROM users WHERE username = ?')
+    .prepare('SELECT id, username, password_hash FROM users WHERE username = ?')
     .get(username);
 
   if (!user) {
@@ -99,7 +99,7 @@ router.post('/auth/register', async (ctx) => {
 });
 
 // GET  /api/pets - List pets, newest first (auth required)
-router.get('/pets', (ctx) => {
+router.get('/pets', requireAuth, (ctx) => {
   const pets = ctx.db
     .prepare(`
       SELECT id, name, created_at
@@ -112,23 +112,22 @@ router.get('/pets', (ctx) => {
 });
 
 // POST /api/pets - Add a pet with a photo (auth required)
-router.post('/pets', async (ctx) => {
+router.post('/pets', requireAuth, async (ctx) => {
   const body = requireObjectBody(ctx.request.body);
   const name = requireString(body.name, 'name').trim();
   const photo = requireString(body.photo, 'photo');
-  const mimeType = requireString(body.mimeType, 'mimeType');
+  const filetype = requireString(body.filetype, 'filetype');
 
   if (name.length > 40) {
     throw badRequest('INVALID_INPUT', 'Pet name must be 40 characters or less.');
   }
 
-  const userId = 3; // hardoced until i set up auth middlerayer
 
   const pet = ctx.db
     .prepare('INSERT INTO pets (name, user_id) VALUES (?, ?) RETURNING id, created_at')
-    .get(name, userId);
+    .get(name, ctx.state.userId);
 
-  await pictures.save(pet.id, photo, mimeType);
+  await pictures.save(pet.id, photo, filetype);
 
   ctx.status = 201;
   ctx.body = {

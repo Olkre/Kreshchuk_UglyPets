@@ -86,7 +86,10 @@ class AddPetActivity : AppCompatActivity() {
                 .put("photo", Base64.encodeToString(bytes, Base64.NO_WRAP))
 
 
-            val request = JsonObjectRequest(
+            val token = getSharedPreferences("session", MODE_PRIVATE)
+                .getString("token", null) ?: return@setOnClickListener
+
+            val request = object : JsonObjectRequest(
                 Request.Method.POST,
                 "$baseApi/api/pets",
                 body,
@@ -99,8 +102,8 @@ class AddPetActivity : AppCompatActivity() {
                         .setPositiveButton("OK", null)
                         .show()
                 }
-            ).apply {
-                retryPolicy = DefaultRetryPolicy(30_000, 0, 1f)
+            ) {
+                override fun getHeaders(): MutableMap<String, String> = hashMapOf("Authorization" to "Bearer $token")
             }
 
             val queue = Volley.newRequestQueue(this)

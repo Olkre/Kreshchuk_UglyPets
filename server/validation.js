@@ -1,3 +1,5 @@
+const { badRequest } = require('./errors');
+
 
 function requireObjectBody(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
