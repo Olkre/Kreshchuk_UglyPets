@@ -5,6 +5,8 @@ const { badRequest, unauthenticated } = require('./errors');
 const { bodyParser } = require('@koa/bodyparser');
 const { openDatabase } = require('./db');
 
+const pictures = require("./pictures");
+
 const { createToken, validateToken } = require('./auth');
 
 const db = openDatabase();
@@ -112,28 +114,44 @@ router.get('/pets', (ctx) => {
 // POST /api/pets - Add a pet with a photo (auth required)
 router.post('/pets', async (ctx) => {
   const body = requireObjectBody(ctx.request.body);
-  const image = requireString(body.image, 'image');
+  const name = requireString(body.name, 'name').trim();
+  const photo = requireString(body.photo, 'photo');
+  const mimeType = requireString(body.mimeType, 'mimeType');
 
-  // auth users data
-  // put the image in the right folder with the correct id
+  if (name.length > 40) {
+    throw badRequest('INVALID_INPUT', 'Pet name must be 40 characters or less.');
+  }
 
-  const petId = ctx.db
-    .prepare('INSERT INTO pets (user_id) VALUES (?)')
-    .run(userId);
+  const userId = 3; // hardoced until i set up auth middlerayer
 
-  ctx.status = 200;
+  const pet = ctx.db
+    .prepare('INSERT INTO pets (name, user_id) VALUES (?, ?) RETURNING id, created_at')
+    .get(name, userId);
+
+  await pictures.save(pet.id, photo, mimeType);
+
+  ctx.status = 201;
+  ctx.body = {
+    id: pet.id
+  };
 });
 
 
 // PUT  /api/pets/:id/vote - Vote for a pet (auth required)
 // GET  /api/leaderboard - Get the top 10 pets (auth required)
 
-
-
 // GET  /uploads/:filename - Retrieve a photo (public)
-upload.get('/uploads/<id>', (ctx) => {
-  // return the image body based on the id version
+upload.get("/:filename", (ctx) => {
+  const picture = pictures.open(ctx.params.filename);
 
+  if (!picture) {
+    ctx.status = 404;
+    ctx.body = { error: "Photo not found." };
+    return;
+  }
+
+  ctx.type = picture.type;
+  ctx.body = picture.stream;
 });
 
 

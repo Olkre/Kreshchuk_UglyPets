@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS pets (
   id             INTEGER PRIMARY KEY,
+  user_id        INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   name           TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 40),
   created_at     INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
 );

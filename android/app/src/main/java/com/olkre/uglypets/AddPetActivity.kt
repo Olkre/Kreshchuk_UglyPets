@@ -3,15 +3,21 @@ package com.olkre.uglypets
 import android.app.AlertDialog
 import android.net.Uri
 import android.os.Bundle
+import android.util.Base64
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
+import com.android.volley.DefaultRetryPolicy
+import com.android.volley.Request
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.Volley
+import org.json.JSONObject
 
 class AddPetActivity : AppCompatActivity() {
     private lateinit var cancelButton: Button
@@ -53,16 +59,53 @@ class AddPetActivity : AppCompatActivity() {
         }
 
         submitButton.setOnClickListener {
-            if(selectedPhotoUri == null || petNameInput.text.isBlank()) {
+            if (selectedPhotoUri == null || petNameInput.text.isBlank()) {
                 AlertDialog.Builder(this)
                     .setTitle("Please include the pet's name and an image")
                     .setPositiveButton("OK", null)
                     .show()
+                return@setOnClickListener
             }
-            else {
-                // submit
 
+            val uri = selectedPhotoUri!!
+
+            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            if (bytes == null) {
+                AlertDialog.Builder(this)
+                    .setTitle("failed to an image")
+                    .setPositiveButton("OK", null)
+                    .show()
+
+                return@setOnClickListener
             }
+
+            val body = JSONObject()
+                .put("name", petNameInput.text.toString())
+                .put("filetype", contentResolver.getType(uri) ?: "image/jpeg")
+                .put("photo", Base64.encodeToString(bytes, Base64.NO_WRAP))
+
+
+            val request = JsonObjectRequest(
+                Request.Method.POST,
+                "http://10.0.2.2:3000/api/pets",
+                body,
+                { response ->
+                    finish()
+                },
+                { error ->
+                    AlertDialog.Builder(this)
+                        .setTitle("Something went wrong during the upload")
+                        .setPositiveButton("OK", null)
+                        .show()
+                }
+            ).apply {
+                retryPolicy = DefaultRetryPolicy(30_000, 0, 1f)
+            }
+
+            val queue = Volley.newRequestQueue(this)
+            request.setShouldCache(false)
+            queue.add(request)
+
         }
 
 
