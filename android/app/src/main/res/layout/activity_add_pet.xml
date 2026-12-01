@@ -19,24 +19,55 @@
 
     <Button
         android:id="@+id/uploadButton"
-        android:layout_width="224dp"
-        android:layout_height="213dp"
-        android:layout_marginBottom="68dp"
+        android:layout_width="226dp"
+        android:layout_height="82dp"
+        android:layout_marginBottom="516dp"
         android:background="#FF7878"
-        android:text="Upload"
+        android:text="Pick an image"
         app:layout_constraintBottom_toTopOf="@+id/cancelButton"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent" />
 
     <ImageView
-        android:id="@+id/imagePreiew"
+        android:id="@+id/imagePreview"
+        android:layout_width="296dp"
+        android:layout_height="229dp"
+        android:layout_marginTop="32dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.495"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/uploadButton"
+        app:srcCompat="@drawable/ic_launcher_background" />
+
+    <TextView
+        android:id="@+id/petNameLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="40dp"
-        app:layout_constraintBottom_toTopOf="@+id/uploadButton"
+        android:layout_marginTop="28dp"
+        android:text="Your Pet's Name:"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
-        app:srcCompat="@drawable/ic_launcher_background" />
+        app:layout_constraintTop_toBottomOf="@+id/imagePreview" />
+
+    <EditText
+        android:id="@+id/petNameInput"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:ems="10"
+        android:inputType="text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/petNameLabel" />
+
+    <Button
+        android:id="@+id/submitButton"
+        android:layout_width="251dp"
+        android:layout_height="50dp"
+        android:layout_marginTop="28dp"
+        android:text="Submit"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/petNameInput" />
 </androidx.constraintlayout.widget.ConstraintLayout>

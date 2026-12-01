@@ -1,8 +1,10 @@
 package com.olkre.uglypets
 
+import android.app.AlertDialog
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -14,6 +16,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 class AddPetActivity : AppCompatActivity() {
     private lateinit var cancelButton: Button
     private lateinit var uploadButton: Button
+    private lateinit var submitButton: Button
+    private lateinit var petNameInput: EditText
     private lateinit var imagePreview: ImageView
     private var selectedPhotoUri: Uri? = null
 
@@ -24,8 +28,9 @@ class AddPetActivity : AppCompatActivity() {
 
         cancelButton = findViewById(R.id.cancelButton)
         uploadButton = findViewById(R.id.uploadButton)
-        imagePreview = findViewById(R.id.imagePreiew)
-
+        submitButton = findViewById(R.id.submitButton)
+        petNameInput = findViewById(R.id.petNameInput)
+        imagePreview = findViewById(R.id.imagePreview)
 
 
         cancelButton.setOnClickListener {
@@ -46,6 +51,20 @@ class AddPetActivity : AppCompatActivity() {
                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
             )
         }
+
+        submitButton.setOnClickListener {
+            if(selectedPhotoUri == null || petNameInput.text.isBlank()) {
+                AlertDialog.Builder(this)
+                    .setTitle("Please include the pet's name and an image")
+                    .setPositiveButton("OK", null)
+                    .show()
+            }
+            else {
+                // submit
+
+            }
+        }
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

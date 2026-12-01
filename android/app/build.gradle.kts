@@ -34,6 +34,7 @@ android {
 
 dependencies {
     implementation("com.squareup.picasso:picasso:2.8")
+    implementation("com.squareup.okhttp3:okhttp:5.4.0")
 
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
