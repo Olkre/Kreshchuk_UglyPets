@@ -115,9 +115,10 @@ router.get('/feed', (ctx) => {
   // find a pair of pets
   const pets = ctx.db
     .prepare(`
-      SELECT id, name, rating, created_at
+      SELECT id, name
       FROM pets
-      ORDER BY rating DESC, id DESC
+      ORDER BY RANDOM()
+      LIMIT 2
     `)
     .all();
 
