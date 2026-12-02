@@ -34,4 +34,13 @@
         android:text="Add my pet"
         app:layout_constraintStart_toStartOf="@+id/greetingText"
         app:layout_constraintTop_toBottomOf="@+id/greetingText" />
+
+    <Button
+        android:id="@+id/leaderboardButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:text="View leaderboard"
+        app:layout_constraintStart_toEndOf="@+id/addpetButton"
+        app:layout_constraintTop_toTopOf="@+id/addpetButton" />
 </androidx.constraintlayout.widget.ConstraintLayout>

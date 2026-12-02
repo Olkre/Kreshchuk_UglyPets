@@ -111,6 +111,19 @@ router.get('/pets', (ctx) => {
   ctx.body = { pets };
 });
 
+router.get('/feed', (ctx) => {
+  // find a pair of pets
+  const pets = ctx.db
+    .prepare(`
+      SELECT id, name, rating, created_at
+      FROM pets
+      ORDER BY rating DESC, id DESC
+    `)
+    .all();
+
+  ctx.body = { pets };
+});
+
 // POST /api/pets - Add a pet with a photo (auth required)
 router.post('/pets', requireAuth, async (ctx) => {
   const body = requireObjectBody(ctx.request.body);

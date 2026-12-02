@@ -14,6 +14,7 @@ import org.w3c.dom.Text
 class HomeActivity : AppCompatActivity() {
     private lateinit var logoutButton: Button
     private lateinit var addpetButton: Button
+    private lateinit var leaderboardButton: Button
     private lateinit var greetingText: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,6 +25,7 @@ class HomeActivity : AppCompatActivity() {
 
         logoutButton = findViewById(R.id.logoutButton)
         addpetButton = findViewById(R.id.addpetButton)
+        leaderboardButton = findViewById(R.id.leaderboardButton)
         greetingText = findViewById(R.id.greetingText)
 
         val username = intent.getStringExtra("username")
@@ -47,6 +49,10 @@ class HomeActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+        leaderboardButton.setOnClickListener {
+            val intent = Intent(this, LeaderboardActivity::class.java)
+            startActivity(intent)
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
