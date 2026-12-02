@@ -3,6 +3,7 @@ package com.olkre.uglypets
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
@@ -14,6 +15,7 @@ import com.android.volley.Request
 import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
 import com.olkre.uglypets.ApiConfig.baseApi
+import com.squareup.picasso.Picasso
 import org.json.JSONObject
 import org.w3c.dom.Text
 
@@ -24,6 +26,8 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var greetingText: TextView
     private lateinit var pet1Name: TextView
     private lateinit var pet2Name: TextView
+    private lateinit var pet1Image: ImageView
+    private lateinit var pet2Image: ImageView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +41,9 @@ class HomeActivity : AppCompatActivity() {
         greetingText = findViewById(R.id.greetingText)
         pet1Name = findViewById(R.id.pet1Name)
         pet2Name = findViewById(R.id.pet2Name)
+        pet1Image = findViewById(R.id.imageView)
+        pet2Image = findViewById(R.id.imageView2)
+
 
         val username = intent.getStringExtra("username")
         if (username != null) {
@@ -82,16 +89,38 @@ class HomeActivity : AppCompatActivity() {
             null,
             { response ->
                 val pets = response.optJSONArray("pets")
-                pet1Name.text = pets
-                    ?.optJSONObject(0)
+                val pet1 = pets?.optJSONObject(0)
+                val pet2 = pets?.optJSONObject(1)
+
+
+                val pet1id = pet1?.optString("id", "")
+                val pet2id = pet2?.optString("id", "")
+
+
+                pet1Name.text = pet1
                     ?.optString("name", "")
                     ?.takeIf { it.isNotBlank() }
                     ?: "No pet available"
-                pet2Name.text = pets
-                    ?.optJSONObject(1)
-                    ?.optString("name", "")
+
+                pet2Name.text = pet2?.optString("name", "")
                     ?.takeIf { it.isNotBlank() }
                     ?: "No pet available"
+
+                if (pet1id != null) {
+                    Picasso.get()
+                        .load("$baseApi/uploads/$pet1id")
+                        .placeholder(android.R.drawable.ic_menu_gallery)
+                        .error(android.R.drawable.ic_menu_report_image)
+                        .into(pet1Image)
+                }
+                if (pet2id != null) {
+                    Picasso.get()
+                        .load("$baseApi/uploads/$pet2id")
+                        .placeholder(android.R.drawable.ic_menu_gallery)
+                        .error(android.R.drawable.ic_menu_report_image)
+                        .into(pet2Image)
+                }
+
             },
             { error ->
                 val message = error.networkResponse?.data?.let {
