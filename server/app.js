@@ -99,12 +99,12 @@ router.post('/auth/register', async (ctx) => {
 });
 
 // GET  /api/pets - List pets, newest first (auth required)
-router.get('/pets', requireAuth, (ctx) => {
+router.get('/pets', (ctx) => {
   const pets = ctx.db
     .prepare(`
-      SELECT id, name, created_at
+      SELECT id, name, rating, created_at
       FROM pets
-      ORDER BY created_at DESC, id DESC
+      ORDER BY rating DESC, id DESC
     `)
     .all();
 
@@ -122,10 +122,11 @@ router.post('/pets', requireAuth, async (ctx) => {
     throw badRequest('INVALID_INPUT', 'Pet name must be 40 characters or less.');
   }
 
+  const initialScore = 100;
 
   const pet = ctx.db
-    .prepare('INSERT INTO pets (name, user_id) VALUES (?, ?) RETURNING id, created_at')
-    .get(name, ctx.state.userId);
+    .prepare('INSERT INTO pets (name, user_id, rating, votes_count) VALUES (?, ?, ?, 0) RETURNING id, created_at')
+    .get(name, ctx.state.userId, initialScore);
 
   await pictures.save(pet.id, photo, filetype);
 
@@ -137,7 +138,74 @@ router.post('/pets', requireAuth, async (ctx) => {
 
 
 // PUT  /api/pets/:id/vote - Vote for a pet (auth required)
+router.post('/vote', requireAuth, async (ctx) => {
+  const body = requireObjectBody(ctx.request.body);
+  const winnerId = requireString(body.winnerId, 'winnerId');
+  const loserId = requireString(body.loserId, 'loserId');
+
+  const pet = ctx.db
+    .prepare('INSERT INTO votes (user_id, winner_id, loser_id) VALUES (?, ?, ?) RETURNING id, created_at')
+    .get(ctx.state.userId, winnerId, loserId);
+
+  // get pet1
+  const winnerPet = ctx.db
+    .prepare(`
+      SELECT id, rating, votes_count
+      FROM pets WHERE id = ?
+    `)
+    .get(winnerId);
+
+  // get pet2
+  const loserPet = ctx.db
+    .prepare(`
+      SELECT id, rating, votes_count
+      FROM pets WHERE id = ?
+    `)
+    .get(loserId);
+
+  // calculate the ELO score:
+  const exponent = (winnerPet.rating - loserPet.rating) / 400
+  // probability petA wins = 1 / (1 + 10 ^ exponent)
+  const probability = 1 / (1 + Math.pow(10, exponent))
+
+  const k = 20
+  const ratingChange = k * (1 - probability)
+
+  // apply rating to loser
+  ctx.db
+    .prepare(`
+      UPDATE pets SET rating = rating - ?, votes_count = votes_count + 1 WHERE id = ?
+    `)
+    .run(ratingChange, loserPet.votes_count++, loserId);
+
+  // apply rating to winner
+  ctx.db
+    .prepare(`
+      UPDATE pets SET rating = rating + ?, votes_count = votes_count + 1 WHERE id = ?
+    `)
+    .run(ratingChange, winnerId);
+
+
+  ctx.status = 201;
+  ctx.body = {
+    id: pet.id
+  };
+});
+
 // GET  /api/leaderboard - Get the top 10 pets (auth required)
+router.get('/leaderboard', (ctx) => {
+  const pets = ctx.db
+    .prepare(`
+      SELECT id, name, rating, created_at
+      FROM pets
+      ORDER BY rating DESC, id DESC limit 10
+    `)
+    .all();
+
+  ctx.body = { pets };
+});
+
+
 
 // GET  /uploads/:filename - Retrieve a photo (public)
 upload.get("/:filename", (ctx) => {
