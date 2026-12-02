@@ -185,6 +185,8 @@ router.post('/vote', requireAuth, async (ctx) => {
   const k = 20
   const ratingChange = k * (1 - probability)
 
+  console.log("pet " + winnerPet.name + " won and its new rating is " + winnerPet.rating + " + " + ratingChange)
+
   // apply rating to loser
   ctx.db
     .prepare(`

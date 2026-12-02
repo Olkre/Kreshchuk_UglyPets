@@ -46,6 +46,8 @@ class HomeActivity : AppCompatActivity() {
 
 
         val username = intent.getStringExtra("username")
+
+
         if (username != null) {
             greetingText.text = "Hello, $username"
         }
@@ -120,6 +122,18 @@ class HomeActivity : AppCompatActivity() {
                         .error(android.R.drawable.ic_menu_report_image)
                         .into(pet2Image)
                 }
+
+                val apiClient = ApiClient()
+
+
+                pet1Name.setOnClickListener {
+                    apiClient.submitVote(this, pet1id!!, pet2id!!)
+                }
+
+                pet2Name.setOnClickListener {
+                    apiClient.submitVote(this, pet2id!!, pet1id!!)
+                }
+
 
             },
             { error ->
