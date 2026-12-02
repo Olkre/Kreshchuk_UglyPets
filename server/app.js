@@ -164,7 +164,7 @@ router.post('/vote', requireAuth, async (ctx) => {
     .get(loserId);
 
   // calculate the ELO score:
-  const exponent = (winnerPet.rating - loserPet.rating) / 400
+  const exponent = (loserPet.rating - winnerPet.rating) / 400
   // probability petA wins = 1 / (1 + 10 ^ exponent)
   const probability = 1 / (1 + Math.pow(10, exponent))
 
@@ -176,7 +176,7 @@ router.post('/vote', requireAuth, async (ctx) => {
     .prepare(`
       UPDATE pets SET rating = rating - ?, votes_count = votes_count + 1 WHERE id = ?
     `)
-    .run(ratingChange, loserPet.votes_count++, loserId);
+    .run(ratingChange, loserId);
 
   // apply rating to winner
   ctx.db
