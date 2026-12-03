@@ -9,6 +9,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.android.volley.Request
 import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
@@ -30,6 +32,12 @@ class LeaderboardActivity : AppCompatActivity() {
         }
 
         leaderboardText = findViewById(R.id.leaderboardText)
+
+        val fakepets = listOf("cat", "dog", "rat")
+
+        val petsContainer = findViewById<RecyclerView>(R.id.leaderboardRecyclerView)
+        petsContainer.layoutManager = LinearLayoutManager(this)
+        petsContainer.adapter = PetAdapter(fakepets)
 
         var url = baseApi + "/api/leaderboard/"
 
