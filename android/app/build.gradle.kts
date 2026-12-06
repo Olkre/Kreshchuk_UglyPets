@@ -41,6 +41,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.remote.creation.core)
     implementation(libs.material)
     implementation(libs.volley)
     testImplementation(libs.junit)

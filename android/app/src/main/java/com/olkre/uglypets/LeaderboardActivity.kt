@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.remote.creation.dsl.length
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -33,11 +34,13 @@ class LeaderboardActivity : AppCompatActivity() {
 
         leaderboardText = findViewById(R.id.leaderboardText)
 
-        val fakepets = listOf("cat", "dog", "rat")
+        val petNames = mutableListOf<String>()
+
+
+
 
         val petsContainer = findViewById<RecyclerView>(R.id.leaderboardRecyclerView)
         petsContainer.layoutManager = LinearLayoutManager(this)
-        petsContainer.adapter = PetAdapter(fakepets)
 
         var url = baseApi + "/api/leaderboard/"
 
@@ -47,7 +50,17 @@ class LeaderboardActivity : AppCompatActivity() {
             url,
             null,
             { response ->
-                leaderboardText.text = response.toString()
+                leaderboardText.text = ""
+                val pets = response.optJSONArray("pets")
+
+                if (pets != null) {
+                    for (i in 0 until pets.length()) {
+                        val pet = pets.optJSONObject(i)
+                        petNames.add(pet.optString("name", "Unnamed pet"))
+                    }
+                }
+                petsContainer.adapter = PetAdapter(petNames)
+
             },
             { error ->
                 val message = error.networkResponse?.data?.let {
