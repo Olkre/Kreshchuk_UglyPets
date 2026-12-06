@@ -36,14 +36,10 @@ class LeaderboardActivity : AppCompatActivity() {
 
         val petNames = mutableListOf<String>()
 
-
-
-
         val petsContainer = findViewById<RecyclerView>(R.id.leaderboardRecyclerView)
         petsContainer.layoutManager = LinearLayoutManager(this)
 
         var url = baseApi + "/api/leaderboard/"
-
 
         val request = JsonObjectRequest(
             Request.Method.GET,
@@ -53,13 +49,20 @@ class LeaderboardActivity : AppCompatActivity() {
                 leaderboardText.text = ""
                 val pets = response.optJSONArray("pets")
 
+                val petObjects = mutableListOf<Pet>()
+
                 if (pets != null) {
                     for (i in 0 until pets.length()) {
                         val pet = pets.optJSONObject(i)
-                        petNames.add(pet.optString("name", "Unnamed pet"))
+                        petObjects.add(
+                            Pet(
+                                name = pet.optString("name", "..."),
+                                id = pet.optString("id")
+                            )
+                        )
                     }
                 }
-                petsContainer.adapter = PetAdapter(petNames)
+                petsContainer.adapter = PetAdapter(petObjects)
 
             },
             { error ->

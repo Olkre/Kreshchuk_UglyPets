@@ -3,16 +3,19 @@ package com.olkre.uglypets
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.squareup.picasso.Picasso
 
-class PetAdapter(private val items: List<String>) :
+class PetAdapter(private val items: List<Pet>) :
     RecyclerView.Adapter<PetAdapter.ViewHolder>() {
 
     // identify the pet row ui elements
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val number: TextView = view.findViewById(R.id.orderText)
         val text: TextView = view.findViewById(R.id.petNameText)
+        val image: ImageView = view.findViewById(R.id.petRowImage)
     }
 
     // put the ui object in
@@ -25,7 +28,14 @@ class PetAdapter(private val items: List<String>) :
     // put the data in the rows
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.number.text = (position + 1).toString()
-        holder.text.text = items[position]
+        val pet = items[position]
+        holder.text.text = pet.name
+
+        Picasso.get()
+            .load("${ApiConfig.baseApi}/uploads/${pet.id}")
+            .placeholder(android.R.drawable.ic_menu_gallery)
+            .error(android.R.drawable.ic_menu_report_image)
+            .into(holder.image)
     }
 
     override fun getItemCount() = items.size

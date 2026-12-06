@@ -242,6 +242,9 @@ upload.get("/:filename", (ctx) => {
 app.use(router.routes());
 app.use(router.allowedMethods());
 
+app.use(upload.routes());
+app.use(upload.allowedMethods());
+
 const PORT = process.env.PORT || 3000;
 if (require.main === module) {
   app.listen(PORT, () => {
