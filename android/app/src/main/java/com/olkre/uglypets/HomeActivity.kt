@@ -128,10 +128,12 @@ class HomeActivity : AppCompatActivity() {
 
                 pet1Name.setOnClickListener {
                     apiClient.submitVote(this, pet1id!!, pet2id!!)
+                    loadPetsComparison()
                 }
 
                 pet2Name.setOnClickListener {
                     apiClient.submitVote(this, pet2id!!, pet1id!!)
+                    loadPetsComparison()
                 }
 
 
