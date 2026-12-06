@@ -1,7 +1,7 @@
 const Koa = require('koa');
 const Router = require('@koa/router');
 const { requireObjectBody, requireString } = require('./validation');
-const { badRequest, unauthenticated } = require('./errors');
+const { badRequest, unauthenticated, errorHandler, conflict } = require('./errors');
 const { bodyParser } = require('@koa/bodyparser');
 const { openDatabase } = require('./db');
 
@@ -12,6 +12,8 @@ const { createToken, requireAuth } = require('./auth');
 const db = openDatabase();
 const app = new Koa();
 app.context.db = db;
+
+app.use(errorHandler);
 app.use(bodyParser());
 
 
@@ -75,13 +77,21 @@ router.post('/auth/register', async (ctx) => {
     throw badRequest('INVALID_INPUT', 'Password must be a non-empty string.');
   }
 
+  if (username.length < 3 || username.length > 20) {
+    throw badRequest("INVALID_INPUT", "The username has to be from 3 to 20 characters")
+  }
+
+  if (password.length < 8) {
+    throw badRequest("INVALID_INPUT", "The password needs to be at least 8 characters long")
+  }
+
   // check if the username exists
   const existingUser = ctx.db
     .prepare('SELECT username FROM users WHERE username = ?')
     .get(username);
 
   if (existingUser) {
-    throw badRequest('INVALID_INPUT', 'The username already exists');
+    throw conflict('USERNAME_TAKEN', 'That username is already taken.');
   }
 
   const bcrypt = require('bcryptjs');
@@ -91,6 +101,7 @@ router.post('/auth/register', async (ctx) => {
     .prepare('INSERT INTO users (username, password_hash) VALUES (?, ?) RETURNING id, username')
     .get(username, passwordHash);
 
+  ctx.status = 201
   ctx.body = {
     token: createToken(user.id),
     user: { id: user.id, username: user.username },
@@ -99,7 +110,7 @@ router.post('/auth/register', async (ctx) => {
 });
 
 // GET  /api/pets - List pets, newest first (auth required)
-router.get('/pets', (ctx) => {
+router.get('/pets', requireAuth, (ctx) => {
   const pets = ctx.db
     .prepare(`
       SELECT id, name, rating, created_at
@@ -111,7 +122,7 @@ router.get('/pets', (ctx) => {
   ctx.body = { pets };
 });
 
-router.get('/feed', (ctx) => {
+router.get('/feed', requireAuth, (ctx) => {
   // find a pair of pets
   const pets = ctx.db
     .prepare(`
@@ -209,7 +220,7 @@ router.post('/vote', requireAuth, async (ctx) => {
 });
 
 // GET  /api/leaderboard - Get the top 10 pets (auth required)
-router.get('/leaderboard', (ctx) => {
+router.get('/leaderboard', requireAuth, (ctx) => {
   const pets = ctx.db
     .prepare(`
       SELECT id, name, rating, created_at

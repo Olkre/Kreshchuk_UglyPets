@@ -20,14 +20,13 @@ async function errorHandler(ctx, next) {
       throw notFound('NOT_FOUND', 'The requested resource was not found.');
     }
   } catch (error) {
-    const isAppError = error instanceof AppError;
-    const status = isAppError ? error.status : 500;
-    if (!isAppError) console.error(error);
+    const status = error?.status ?? 500;
+
     ctx.status = status;
     ctx.body = {
-      error: {
-        message: isAppError ? error.message : 'An unexpected error occurred.',
-      },
+      error: status === 500
+        ? 'Something went wrong. Please try again.'
+        : error.message || 'The request could not be processed.',
     };
   }
 }

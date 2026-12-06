@@ -8,3 +8,6 @@ server/data/uglypets.db-shm
 server/data/uglypets.db-wal
 server/.env
 /server/uploads
+server/data/uglypets.db.bak
+server/data/uglypets.db-wal
+server/data/uglypets.db-shm

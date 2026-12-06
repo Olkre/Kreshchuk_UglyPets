@@ -1,11 +1,13 @@
 const jwt = require('jsonwebtoken');
 const { unauthenticated } = require('./errors');
 const { configDotenv } = require('dotenv');
+const path = require('node:path');
+
+configDotenv({ path: path.join(__dirname, '.env') });
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
-// make sure that the jwt secret exists
-if (!JWT_SECRET) {
+if (!JWT_SECRET || Buffer.byteLength(JWT_SECRET, 'utf8') < 32) {
   throw new Error('JWT_SECRET must be set to a random value of at least 32 bytes.');
 }
 
