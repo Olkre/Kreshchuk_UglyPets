@@ -21,10 +21,10 @@ async function save(photo, mimeType) {
     throw badRequest('PHOTO_TOO_LARGE', 'Photo has to be under 5 mb');
 
   // check for PNG and JPG signatures to verify the correct type
-  if (image.toString('hex', 0, 3) !== 'ffd8ff') {
+  if (image.toString('hex', 0, 3) === 'ffd8ff') {
       extension = '.jpg'
   }
-  else if (image.toString('hex', 0, 8) !== '89504e470d0a1a0a') {
+  else if (image.toString('hex', 0, 8) === '89504e470d0a1a0a') {
     extension = '.png'
   } else {
     throw badRequest('INVALID_PHOTO_TYPE', 'Only PNG and JPEG images are supported')
