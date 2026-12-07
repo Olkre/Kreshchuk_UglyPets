@@ -155,10 +155,15 @@ router.post('/pets', requireAuth, async (ctx) => {
 
   filename = await pictures.save(photo, filetype);
 
-  const pet = ctx.db
-      .prepare('INSERT INTO pets (name, ownerId, rating, voteCount, imageName) VALUES (?, ?, ?, 0, ?) RETURNING id, createdAt')
+  const { id } = ctx.db
+      .prepare('INSERT INTO pets (name, ownerId, rating, voteCount, imageName) VALUES (?, ?, ?, 0, ?) RETURNING id')
       .get(name, ctx.state.userId, initialScore, filename);
 
+  const pet = ctx.db.prepare(`
+    SELECT p.id, p.name, p.imageName, p.ownerId, p.voteCount, p.createdAt, u.username
+    FROM pets AS p JOIN users AS u ON u.id = p.ownerId
+    WHERE p.id = ?
+  `).get(id);
 
   console.log("added a pet " + name)
 
@@ -177,12 +182,11 @@ router.post('/vote', requireAuth, async (ctx) => {
   // check if pets exist
 
   // get pet1
-  const winnerPet = ctx.db
-    .prepare(`
-      SELECT id, rating, voteCount
-      FROM pets WHERE id = ?
-    `)
-    .get(winnerId);
+  const winnerPet = ctx.db.prepare(`
+    SELECT p.id, p.name, p.imageName, p.ownerId, p.voteCount, p.createdAt, u.username
+    FROM pets AS p JOIN users AS u ON u.id = p.ownerId
+    WHERE p.id = ?
+  `).get(winnerId);
 
   // get pet2
   const loserPet = ctx.db
@@ -245,14 +249,14 @@ router.post('/vote', requireAuth, async (ctx) => {
       .get(ctx.state.userId, winnerId, loserId);
 
   ctx.status = 200;
-  ctx.body = {  };
+  ctx.body = sqlToPetObject(winnerPet);
 });
 
 // GET  /api/leaderboard -  Get the top 10 pets (auth required)
 router.get('/leaderboard', requireAuth, (ctx) => {
   const items = ctx.db.prepare(`
     SELECT p.id, p.name, p.voteCount, p.createdAt, p.imageName,
-           owner.username, owner.id
+           owner.username, p.ownerId
     FROM pets AS p
     JOIN users AS owner ON owner.id = p.ownerId
     ORDER BY p.rating DESC,

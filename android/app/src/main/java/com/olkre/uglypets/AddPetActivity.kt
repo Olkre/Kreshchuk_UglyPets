@@ -7,6 +7,7 @@ import android.util.Base64
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -94,6 +95,8 @@ class AddPetActivity : AppCompatActivity() {
                 "$baseApi/api/pets",
                 body,
                 { response ->
+                    Toast.makeText(this, "$petNameInput.text.toString() was added!", Toast.LENGTH_SHORT).show()
+
                     finish()
                 },
                 { error ->
