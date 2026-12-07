@@ -65,18 +65,7 @@ class HomeActivity : AppCompatActivity() {
 
 
         logoutButton.setOnClickListener {
-            getSharedPreferences("session", MODE_PRIVATE)
-                .edit {
-                    remove("token")
-                    remove("username")
-                }
-
-            // initiate back the main activity so that user would have something to go back to afrer logging out
-            val intent = Intent(this, MainActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
-
-            finish()
+            logoutProcess();
         }
 
         addpetButton.setOnClickListener {
@@ -156,8 +145,8 @@ class HomeActivity : AppCompatActivity() {
                     pet2Name.setOnClickListener { voteForPet2() }
                     voteButton2.setOnClickListener { voteForPet2() }
                 } else {
-                    pet1Name.text = "Pets could not be found"
-                    pet2Name.text = "Pets could not be found"
+                    pet1Name.setText(R.string.pet_not_found)
+                    pet2Name.setText(R.string.pet_not_found)
 
                     // clear listeners
                     pet1Name.setOnClickListener(null)
@@ -169,15 +158,24 @@ class HomeActivity : AppCompatActivity() {
 
             },
             { error ->
-                val message = error.networkResponse?.data?.let {
-                    JSONObject(String(it, Charsets.UTF_8)).optString("error")
-                } ?: "Request failed."
 
-                AlertDialog.Builder(this)
-                    .setTitle("request failed")
-                    .setMessage(message)
-                    .setPositiveButton("OK", null)
-                    .show()
+
+                // check for expired sessions
+                // if expired token, log the user out
+                if (error.networkResponse?.statusCode == 401) {
+                    logoutProcess()
+                } else {
+
+                    val message = error.networkResponse?.data?.let {
+                        JSONObject(String(it, Charsets.UTF_8)).optString("error")
+                    } ?: "Request failed."
+
+                    AlertDialog.Builder(this)
+                        .setTitle("request failed")
+                        .setMessage(message)
+                        .setPositiveButton("OK", null)
+                        .show()
+                }
             }
         ) {
             override fun getHeaders(): MutableMap<String, String> = hashMapOf("Authorization" to "Bearer $token")
@@ -187,5 +185,20 @@ class HomeActivity : AppCompatActivity() {
         val queue = Volley.newRequestQueue(this)
         queue.add(request)
 
+    }
+
+    fun logoutProcess() {
+        getSharedPreferences("session", MODE_PRIVATE)
+            .edit {
+                remove("token")
+                remove("username")
+            }
+
+        // initiate back the main activity so that user would have something to go back to afrer logging out
+        val intent = Intent(this, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+
+        finish()
     }
 }

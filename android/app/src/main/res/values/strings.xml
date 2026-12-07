@@ -25,6 +25,7 @@
     <string name="leaderboard_title">Leaderboard:</string>
     <string name="pet_name_placeholder">Pet name</string>
     <string name="pet_details_placeholder">Owner: —\nVotes: 0</string>
+    <string name="pet_not_found">Pets could not be found</string>
     <string name="ok">OK</string>
     <string name="auth_empty_fields">The password or username can\'t be empty</string>
     <string name="auth_failed_toast">%1$s failed</string>

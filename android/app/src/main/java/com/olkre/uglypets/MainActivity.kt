@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
         val token = getSharedPreferences("session", MODE_PRIVATE)
             .getString("token", null)
 
+
         val savedUsername = getSharedPreferences("session", MODE_PRIVATE)
             .getString("username", null)
 
