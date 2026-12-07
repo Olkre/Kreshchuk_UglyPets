@@ -14,7 +14,8 @@ class PetAdapter(private val items: List<Pet>) :
     // identify the pet row ui elements
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val number: TextView = view.findViewById(R.id.orderText)
-        val text: TextView = view.findViewById(R.id.petNameText)
+        val name: TextView = view.findViewById(R.id.petNameText)
+        val description: TextView = view.findViewById(R.id.petDescription)
         val image: ImageView = view.findViewById(R.id.petRowImage)
     }
 
@@ -29,7 +30,10 @@ class PetAdapter(private val items: List<Pet>) :
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.number.text = (position + 1).toString()
         val pet = items[position]
-        holder.text.text = pet.name
+        holder.name.text = pet.name
+
+        val description = "Votes: ${pet.votesCount}"
+        holder.description.text = description
 
         Picasso.get()
             .load("${ApiConfig.baseApi}${pet.imageUrl}")

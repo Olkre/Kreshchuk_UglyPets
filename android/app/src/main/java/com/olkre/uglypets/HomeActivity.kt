@@ -27,6 +27,8 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var greetingText: TextView
     private lateinit var pet1Name: TextView
     private lateinit var pet2Name: TextView
+    private lateinit var pet1Description: TextView
+    private lateinit var pet2Description: TextView
     private lateinit var pet1Image: ImageView
     private lateinit var pet2Image: ImageView
 
@@ -42,6 +44,8 @@ class HomeActivity : AppCompatActivity() {
         greetingText = findViewById(R.id.greetingText)
         pet1Name = findViewById(R.id.pet1Name)
         pet2Name = findViewById(R.id.pet2Name)
+        pet1Description = findViewById(R.id.pet1Description)
+        pet2Description = findViewById(R.id.pet2Description)
         pet1Image = findViewById(R.id.imageView)
         pet2Image = findViewById(R.id.imageView2)
 
@@ -108,9 +112,33 @@ class HomeActivity : AppCompatActivity() {
                         ?.takeIf { it.isNotBlank() }
                         ?: "No pet available"
 
+                    val pet1votesCount = pet1?.optInt("votesCount", 0)
+
+                    val pet1owner = pet1?.optJSONObject("owner")
+                    val pet1username = pet1owner?.optString("username")
+
+                    pet1Description.text = buildString {
+                        append("Owner: ")
+                        append(pet1username)
+                        append("\nVotes: ")
+                        append(pet1votesCount)
+                    }
+
                     pet2Name.text = pet2?.optString("name", "")
                         ?.takeIf { it.isNotBlank() }
                         ?: "No pet available"
+
+                    val pet2votesCount = pet2?.optInt("votesCount", 0)
+
+                    val pet2owner = pet2?.optJSONObject("owner")
+                    val pet2username = pet2owner?.optString("username")
+
+                    pet2Description.text = buildString {
+                        append("Owner: ")
+                        append(pet2username)
+                        append("\nVotes: ")
+                        append(pet2votesCount)
+                    }
 
                     val pet1Imagepath = pet1?.optString("imageUrl").orEmpty()
                     val pet2Imagepath = pet2?.optString("imageUrl").orEmpty()

@@ -24,6 +24,15 @@
         app:layout_constraintStart_toEndOf="@+id/orderText"
         app:layout_constraintTop_toTopOf="@+id/orderText" />
 
+    <TextView
+        android:id="@+id/petDescription"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="17dp"
+        android:text="TextView"
+        app:layout_constraintStart_toStartOf="@+id/petNameText"
+        app:layout_constraintTop_toBottomOf="@+id/petNameText" />
+
     <ImageView
         android:id="@+id/petRowImage"
         android:layout_width="wrap_content"

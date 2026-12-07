@@ -241,7 +241,7 @@ router.post('/vote', requireAuth, async (ctx) => {
       .prepare('INSERT INTO votes (userId, winnerId, loserId) VALUES (?, ?, ?) RETURNING id, createdAt')
       .get(ctx.state.userId, winnerId, loserId);
 
-  ctx.status = 201;
+  ctx.status = 200;
   ctx.body = {  };
 });
 
