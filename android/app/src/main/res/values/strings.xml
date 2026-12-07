@@ -1,3 +1,20 @@
 <resources>
     <string name="app_name">UglyPets</string>
+
+    <!-- sign in screen -->
+    <string name="welcome">Welcome to the Ugly Pets</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="login">Login</string>
+    <string name="sign_up">Sign up</string>
+
+    <!-- home scren -->
+    <string name="hello_text">Hello, %1$s</string>
+    <string name="logout">Log out</string>
+    <string name="add_my_pet_label">Add my pet</string>
+    <string name="leaderboard_button">View leaderboard</string>
+    <string name="compare_title">Which pet is uglier? Tap to vote</string>
+    <string name="vote_button">Vote as uglier</string>
+    <string name="skip_button">Skip</string>
+    <string name="pet_details">Owner: %1$s\nVotes: %2$d</string>
 </resources>

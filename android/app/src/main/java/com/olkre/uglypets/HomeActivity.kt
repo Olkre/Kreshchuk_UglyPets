@@ -60,7 +60,7 @@ class HomeActivity : AppCompatActivity() {
 
 
         if (username != null) {
-            greetingText.text = "Hello, $username"
+            greetingText.text = getString(R.string.hello_text, username)
         }
 
 
@@ -127,13 +127,13 @@ class HomeActivity : AppCompatActivity() {
                     val pet2 = petMapping.ApiJsonToPetObject(pet2json)
 
                     pet1Name.text = pet1.name
-                    pet1Description.text = pet1.description
+                    pet1Description.text = getString(R.string.pet_details, pet1.username, pet1.voteCount)
                     Picasso.get()
                         .load("$baseApi${pet1.imageUrl}")
                         .into(pet1Image)
 
                     pet2Name.text = pet2.name
-                    pet2Description.text = pet2.description
+                    pet2Description.text = getString(R.string.pet_details, pet2.username, pet2.voteCount)
                     Picasso.get()
                         .load("$baseApi${pet2.imageUrl}")
                         .into(pet2Image)

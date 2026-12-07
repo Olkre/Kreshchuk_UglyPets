@@ -183,7 +183,7 @@ router.post('/vote', requireAuth, async (ctx) => {
 
   // get pet1
   const winnerPet = ctx.db.prepare(`
-    SELECT p.id, p.name, p.imageName, p.ownerId, p.voteCount, p.createdAt, u.username
+    SELECT p.id, p.name, p.imageName, p.ownerId, p.voteCount, p.rating, p.createdAt, u.username
     FROM pets AS p JOIN users AS u ON u.id = p.ownerId
     WHERE p.id = ?
   `).get(winnerId);

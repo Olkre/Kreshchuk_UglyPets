@@ -7,7 +7,8 @@ data class Pet(
     val id: String,
     val imageUrl: String,
     val username: String,
-    val voteCount: Int = 0
+    val voteCount: Int = 0,
+    val rating: Double = 0.0
 ) {
     val description: String
         get() = "Owner: $username\nVotes: $voteCount"
