@@ -3,6 +3,7 @@ package com.olkre.uglypets
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
+import android.content.Intent
 import android.util.Base64
 import android.widget.Toast
 import com.android.volley.Request
@@ -10,6 +11,7 @@ import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
 import com.olkre.uglypets.ApiConfig.baseApi
 import org.json.JSONObject
+import androidx.core.content.edit
 
 
 class ApiClient {
@@ -32,10 +34,17 @@ class ApiClient {
 
             },
             { error ->
-                AlertDialog.Builder(context)
-                    .setTitle("Something went wrong during the vote")
-                    .setPositiveButton("OK", null)
-                    .show()
+                if (error.networkResponse?.statusCode == 401) {
+                    val apiClient = ApiClient()
+                    apiClient.logoutProcess(this);
+                } else {
+                    AlertDialog.Builder(context)
+                        .setTitle("Something went wrong during the vote")
+                        .setPositiveButton("OK", null)
+                        .show()
+                }
+
+
             }
         ) {
             override fun getHeaders(): MutableMap<String, String> = hashMapOf("Authorization" to "Bearer $token")
@@ -47,5 +56,15 @@ class ApiClient {
 
     }
 
+    // force log out when needed
+    fun logoutProcess(context: Context) {
+        context.getSharedPreferences("session", Context.MODE_PRIVATE)
+            .edit {
+                remove("token").remove("username")
+            }
 
+        val intent = Intent(context, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        context.startActivity(intent)
+    }
 }

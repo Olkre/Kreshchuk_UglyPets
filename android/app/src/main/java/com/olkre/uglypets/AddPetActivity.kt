@@ -103,10 +103,15 @@ class AddPetActivity : AppCompatActivity() {
                     finish()
                 },
                 { error ->
-                    AlertDialog.Builder(this)
-                        .setTitle(R.string.upload_failed)
-                        .setPositiveButton(R.string.ok, null)
-                        .show()
+                    if (error.networkResponse?.statusCode == 401) {
+                        val apiClient = ApiClient()
+                        apiClient.logoutProcess(this);
+                    } else {
+                        AlertDialog.Builder(this)
+                            .setTitle(R.string.upload_failed)
+                            .setPositiveButton(R.string.ok, null)
+                            .show()
+                    }
                 }
             ) {
                 override fun getHeaders(): MutableMap<String, String> = hashMapOf("Authorization" to "Bearer $token")

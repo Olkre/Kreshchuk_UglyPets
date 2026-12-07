@@ -70,6 +70,11 @@ class LeaderboardActivity : AppCompatActivity() {
 
             },
             { error ->
+                if (error.networkResponse?.statusCode == 401) {
+                    val apiClient = ApiClient()
+                    apiClient.logoutProcess(this);
+                } else {
+
                 val message = error.networkResponse?.data?.let {
                     JSONObject(String(it, Charsets.UTF_8)).optString("error")
                 } ?: "Request failed."
@@ -79,6 +84,7 @@ class LeaderboardActivity : AppCompatActivity() {
                     .setMessage(message)
                     .setPositiveButton("OK", null)
                     .show()
+                    }
             }
         ) {
             override fun getHeaders(): MutableMap<String, String> = hashMapOf("Authorization" to "Bearer $token")

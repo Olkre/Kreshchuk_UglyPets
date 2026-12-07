@@ -63,9 +63,10 @@ class HomeActivity : AppCompatActivity() {
             greetingText.text = getString(R.string.hello_text, username)
         }
 
+        val apiClient = ApiClient()
 
         logoutButton.setOnClickListener {
-            logoutProcess();
+            apiClient.logoutProcess(this);
         }
 
         addpetButton.setOnClickListener {
@@ -163,7 +164,9 @@ class HomeActivity : AppCompatActivity() {
                 // check for expired sessions
                 // if expired token, log the user out
                 if (error.networkResponse?.statusCode == 401) {
-                    logoutProcess()
+                    val apiClient = ApiClient()
+                    apiClient.logoutProcess(this);
+
                 } else {
 
                     val message = error.networkResponse?.data?.let {
@@ -187,18 +190,4 @@ class HomeActivity : AppCompatActivity() {
 
     }
 
-    fun logoutProcess() {
-        getSharedPreferences("session", MODE_PRIVATE)
-            .edit {
-                remove("token")
-                remove("username")
-            }
-
-        // initiate back the main activity so that user would have something to go back to afrer logging out
-        val intent = Intent(this, MainActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        startActivity(intent)
-
-        finish()
-    }
 }
