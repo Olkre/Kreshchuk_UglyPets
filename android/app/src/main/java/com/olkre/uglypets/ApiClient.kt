@@ -47,46 +47,5 @@ class ApiClient {
 
     }
 
-    public fun loadLeaderboard(context: Context) {
-        var url = baseApi + "/api/leaderboard/"
-
-        // val request = JsonObjectRequest(
-        //     Request.Method.GET,
-        //     url,
-        //     null,
-        //     { response ->
-        //         leaderboardText.text = ""
-        //         val pets = response.optJSONArray("pets")
-
-        //         if (pets != null) {
-        //             for (i in 0 until pets.length()) {
-        //                 val pet = pets.optJSONObject(i)
-        //                 petNames.add(pet.optString("name", "Unnamed pet"))
-        //             }
-        //         }
-        //         petsContainer.adapter = PetAdapter(petNames)
-
-        //     },
-        //     { error ->
-        //         val message = error.networkResponse?.data?.let {
-        //             JSONObject(String(it, Charsets.UTF_8)).optString("error")
-        //         } ?: "Request failed."
-
-        //         AlertDialog.Builder(this)
-        //             .setTitle("request failed")
-        //             .setMessage(message)
-        //             .setPositiveButton("OK", null)
-        //             .show()
-        //     },
-        // )
-        // request.setShouldCache(false)
-        // val queue = Volley.newRequestQueue(this)
-        // queue.add(request)
-    }
-
-    public fun baseCall(context: Context, url: String, request: JsonObjectRequest) {
-        // prep the token
-        // submit
-        // return the results
-    }
+    
 }

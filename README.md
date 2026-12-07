@@ -28,7 +28,13 @@ Some of the requirements cannot be fulfilled due to differences in the business 
    - I show just the two pets instead. 
 3. V1 - One "ugly" vote on any pet
    - The ELO approach requires a match/comparison for a winner, not just a feed with separate entries.
-4. 
+4. V2 / B3 - One vote per user per pet
+   - in my ELO version it is implemented as a vote per pair of pets that is enforced on the server level
+5. L1 - Leaderboard shows the top 10 by vote count
+   - in the ELO version, it uses the smart ranking system instead
+6. P1 / B6 - Photo upload as multipart/form-data
+   - I use a json with base64 instead. It is simpler, since volley does not natively support. We talked about it on our meeting.
+
 
 
 todo:

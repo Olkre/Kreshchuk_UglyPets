@@ -94,7 +94,7 @@ class AddPetActivity : AppCompatActivity() {
                 "$baseApi/api/pets",
                 body,
                 { response ->
-                    Toast.makeText(this, "$petNameInput.text.toString() was added!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "$petNameInput.text was added!", Toast.LENGTH_SHORT).show()
 
                     finish()
                 },

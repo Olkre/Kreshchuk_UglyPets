@@ -21,4 +21,9 @@
     <string name="pick_image">Pick an image</string>
     <string name="pet_name_label">Your pet\'s name:</string>
     <string name="submit">Submit</string>
+    <string name="back">Back</string>
+    <string name="leaderboard_title">Leaderboard:</string>
+    <string name="pet_name_placeholder">Pet name</string>
+    <string name="pet_details_placeholder">Owner: —\nVotes: 0</string>
+
 </resources>
