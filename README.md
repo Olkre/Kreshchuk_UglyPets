@@ -21,10 +21,17 @@ The expected multi form file upload was complicated to implement on the android 
 
 
 # Requirements notes
-1.
+Some of the requirements cannot be fulfilled due to differences in the business logic.
+1. P3 - GET /api/pets returns all pets, newest first
+   - It acts as a comparison call that gets two pets.
+2. Android Feed screen
+   - I show just the two pets instead. 
+3. V1 - One "ugly" vote on any pet
+   - The ELO approach requires a match/comparison for a winner, not just a feed with separate entries.
+4. 
 
 
 todo:
 1. Write what requirements are different and why
 2. Add basic data and images for prefilled info
-3
+3. Add 'you already rated everyone" call
