@@ -85,7 +85,11 @@ class HomeActivity : AppCompatActivity() {
     fun loadPetsComparison() {
         val url = baseApi + "/api/feed"
 
-        val request = JsonObjectRequest(
+
+        val token = getSharedPreferences("session", MODE_PRIVATE)
+            .getString("token", null)
+
+        val request = object : JsonObjectRequest(
             Request.Method.GET,
             url,
             null,
@@ -148,8 +152,11 @@ class HomeActivity : AppCompatActivity() {
                     .setMessage(message)
                     .setPositiveButton("OK", null)
                     .show()
-            },
-        )
+            }
+        ) {
+            override fun getHeaders(): MutableMap<String, String> = hashMapOf("Authorization" to "Bearer $token")
+        }
+
         request.setShouldCache(false)
         val queue = Volley.newRequestQueue(this)
         queue.add(request)

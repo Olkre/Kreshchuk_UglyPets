@@ -221,7 +221,7 @@ router.post('/vote', requireAuth, async (ctx) => {
   };
 });
 
-// GET  /api/leaderboard - Get the top 10 pets (auth required)
+// GET  /api/leaderboard -  Get the top 10 pets (auth required)
 router.get('/leaderboard', requireAuth, (ctx) => {
   const pets = ctx.db.prepare(`
     SELECT p.id, p.name, p.votes_count, p.created_at,
