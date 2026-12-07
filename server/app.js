@@ -20,6 +20,19 @@ app.use(bodyParser({ jsonLimit: '7mb' }));
 const router = new Router({ prefix: '/api' });
 const upload = new Router({ prefix: '/uploads' });
 
+
+// mapping helper method to transofmr the db row into proper api object
+function sqlToPetObject(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    imageUrl: "/uploads/" + row.imageName,
+    owner: { id: row.ownerId, username: row.username },
+    voteCount: row.voteCount,
+    createdAt: new Date(row.createdAt).toISOString(),
+  };
+}
+
 // POST /api/auth/login - Sign in
 router.post('/auth/login', async (ctx) => {
   const body = requireObjectBody(ctx.request.body);
@@ -112,9 +125,7 @@ router.get('/pets', requireAuth, (ctx) => {
   // find a pair of pets
   const items = ctx.db
     .prepare(`
-      SELECT p.id, p.name, p.voteCount, p.createdAt,
-            '/uploads/' || p.imageName AS imageUrl,
-             u.username
+      SELECT p.id, p.name, p.imageName, p.ownerId, p.voteCount, p.createdAt, u.username
       FROM pets AS p
       JOIN users AS u ON u.id = p.ownerId
       ORDER BY RANDOM()
@@ -122,7 +133,9 @@ router.get('/pets', requireAuth, (ctx) => {
     `)
     .all();
 
-  ctx.body = { items };
+  // future improvement: instead of taking two random objects, verify if user have already voted for them and also try to find someone with a similar rating
+
+  ctx.body = { items: items.map(sqlToPetObject) };
 });
 
 // POST /api/pets - Add a pet with a photo (auth required)
@@ -140,21 +153,18 @@ router.post('/pets', requireAuth, async (ctx) => {
 
   var filename = "";
 
-
   filename = await pictures.save(photo, filetype);
 
-
-  if (filename != null && filename != "") {
-    const pet = ctx.db
+  const pet = ctx.db
       .prepare('INSERT INTO pets (name, ownerId, rating, voteCount, imageName) VALUES (?, ?, ?, 0, ?) RETURNING id, createdAt')
       .get(name, ctx.state.userId, initialScore, filename);
-  }
+
 
   console.log("added a pet " + name)
 
 
   ctx.status = 201;
-  ctx.body = {};
+  ctx.body = sqlToPetObject(pet);
 });
 
 
@@ -237,9 +247,8 @@ router.post('/vote', requireAuth, async (ctx) => {
 
 // GET  /api/leaderboard -  Get the top 10 pets (auth required)
 router.get('/leaderboard', requireAuth, (ctx) => {
-  const pets = ctx.db.prepare(`
-    SELECT p.id, p.name, p.voteCount, p.createdAt,
-          '/uploads/' || p.imageName AS imageUrl,
+  const items = ctx.db.prepare(`
+    SELECT p.id, p.name, p.voteCount, p.createdAt, p.imageName,
            u.username
     FROM pets AS p
     JOIN users AS u ON u.id = p.ownerId
@@ -248,7 +257,7 @@ router.get('/leaderboard', requireAuth, (ctx) => {
     LIMIT 10
   `).all();
 
-  ctx.body = { pets };
+  ctx.body = { items: items.map(sqlToPetObject) };
 });
 
 

@@ -52,7 +52,7 @@ class LeaderboardActivity : AppCompatActivity() {
             null,
             { response ->
                 leaderboardText.text = ""
-                val pets = response.optJSONArray("pets")
+                val pets = response.optJSONArray("items")
 
                 val petObjects = mutableListOf<Pet>()
 

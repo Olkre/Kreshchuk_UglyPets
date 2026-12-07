@@ -75,7 +75,6 @@ class HomeActivity : AppCompatActivity() {
         loadPetsComparison()
 
 
-
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -85,7 +84,6 @@ class HomeActivity : AppCompatActivity() {
 
     fun loadPetsComparison() {
         val url = baseApi + "/api/pets"
-
 
         val token = getSharedPreferences("session", MODE_PRIVATE)
             .getString("token", null)

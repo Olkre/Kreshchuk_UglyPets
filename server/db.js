@@ -19,4 +19,8 @@ function openDatabase(filename = process.env.DB_PATH || DEFAULT_DB_PATH) {
   return db;
 }
 
+function prefillData() {
+  console.log("adding X users and images")
+}
+
 module.exports = { openDatabase, DEFAULT_DB_PATH };
