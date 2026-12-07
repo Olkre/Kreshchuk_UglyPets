@@ -19,6 +19,7 @@ function sqlToPetObject(row) {
     imageUrl: "/uploads/" + row.imageName,
     owner: { id: row.ownerId, username: row.username },
     voteCount: row.voteCount,
+    rating: row.rating,
     createdAt: new Date(row.createdAt).toISOString(),
   };
 }
@@ -115,7 +116,7 @@ router.get('/pets', requireAuth, (ctx) => {
   // find a pair of pets
   const items = ctx.db
     .prepare(`
-      SELECT p.id, p.name, p.imageName, p.ownerId, p.voteCount, p.createdAt, u.username
+      SELECT p.id, p.name, p.imageName, p.ownerId, p.voteCount, p.rating, p.createdAt, u.username
       FROM pets AS p
       JOIN users AS u ON u.id = p.ownerId
       ORDER BY RANDOM()
@@ -245,7 +246,7 @@ router.post('/vote', requireAuth, async (ctx) => {
 // GET  /api/leaderboard -  Get the top 10 pets (auth required)
 router.get('/leaderboard', requireAuth, (ctx) => {
   const items = ctx.db.prepare(`
-    SELECT p.id, p.name, p.voteCount, p.createdAt, p.imageName,
+    SELECT p.id, p.name, p.voteCount, p.createdAt, p.imageName, p.rating,
            owner.username, p.ownerId
     FROM pets AS p
     JOIN users AS owner ON owner.id = p.ownerId

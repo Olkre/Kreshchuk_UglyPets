@@ -32,7 +32,7 @@ class PetAdapter(private val items: List<Pet>) :
         val pet = items[position]
         holder.name.text = pet.name
 
-        val description = "Votes: ${pet.voteCount}.\nOwner: ${pet.username}"
+        val description = pet.description
         holder.description.text = description
 
         Picasso.get()

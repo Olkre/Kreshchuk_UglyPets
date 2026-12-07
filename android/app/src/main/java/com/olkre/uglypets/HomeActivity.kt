@@ -117,13 +117,13 @@ class HomeActivity : AppCompatActivity() {
                     val pet2 = petMapping.ApiJsonToPetObject(pet2json)
 
                     pet1Name.text = pet1.name
-                    pet1Description.text = getString(R.string.pet_details, pet1.username, pet1.voteCount)
+                    pet1Description.text = pet1.description
                     Picasso.get()
                         .load("$baseApi${pet1.imageUrl}")
                         .into(pet1Image)
 
                     pet2Name.text = pet2.name
-                    pet2Description.text = getString(R.string.pet_details, pet2.username, pet2.voteCount)
+                    pet2Description.text = pet2.description
                     Picasso.get()
                         .load("$baseApi${pet2.imageUrl}")
                         .into(pet2Image)

@@ -36,7 +36,7 @@ class ApiClient {
             { error ->
                 if (error.networkResponse?.statusCode == 401) {
                     val apiClient = ApiClient()
-                    apiClient.logoutProcess(this);
+                    apiClient.logoutProcess(context);
                 } else {
                     AlertDialog.Builder(context)
                         .setTitle("Something went wrong during the vote")

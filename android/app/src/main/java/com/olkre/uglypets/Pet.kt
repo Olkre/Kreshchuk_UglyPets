@@ -11,7 +11,7 @@ data class Pet(
     val rating: Double = 0.0
 ) {
     val description: String
-        get() = "Owner: $username\nVotes: $voteCount"
+        get() = "Owner: $username\nVotes: $voteCount\nRating: ${String.format("%.2f", rating)}"
 }
 
 class PetMapping {
@@ -25,7 +25,8 @@ class PetMapping {
             username = petJson.optJSONObject("owner")
                 ?.optString("username", "")
                 .orEmpty(),
-            voteCount = petJson.optInt("voteCount", 0)
+            voteCount = petJson.optInt("voteCount", 0),
+            rating = petJson.optDouble("rating", 0.0)
         )
 
         return pet
