@@ -113,6 +113,7 @@ router.get('/pets', requireAuth, (ctx) => {
   const items = ctx.db
     .prepare(`
       SELECT p.id, p.name, p.voteCount, p.createdAt,
+            '/uploads/' || p.imageName AS imageUrl,
              u.username
       FROM pets AS p
       JOIN users AS u ON u.id = p.ownerId
@@ -137,16 +138,19 @@ router.post('/pets', requireAuth, async (ctx) => {
 
   const initialScore = 100;
 
-  try {
-    await pictures.save(pet.id, photo, filetype);
-  }
-  catch {
-    throw badRequest('INVALID_INPUT', 'Image is invalid. It has to be under 5MB and jpg and png type');
+  var filename = "";
+
+
+  filename = await pictures.save(photo, filetype);
+
+
+  if (filename != null && filename != "") {
+    const pet = ctx.db
+      .prepare('INSERT INTO pets (name, ownerId, rating, voteCount, imageName) VALUES (?, ?, ?, 0, ?) RETURNING id, createdAt')
+      .get(name, ctx.state.userId, initialScore, filename);
   }
 
-  const pet = ctx.db
-    .prepare('INSERT INTO pets (name, ownerId, rating, voteCount) VALUES (?, ?, ?, 0) RETURNING id, createdAt')
-    .get(name, ctx.state.userId, initialScore);
+  console.log("added a pet " + name)
 
 
   ctx.status = 201;
@@ -235,6 +239,7 @@ router.post('/vote', requireAuth, async (ctx) => {
 router.get('/leaderboard', requireAuth, (ctx) => {
   const pets = ctx.db.prepare(`
     SELECT p.id, p.name, p.voteCount, p.createdAt,
+          '/uploads/' || p.imageName AS imageUrl,
            u.username
     FROM pets AS p
     JOIN users AS u ON u.id = p.ownerId

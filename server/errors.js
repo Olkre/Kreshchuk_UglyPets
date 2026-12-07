@@ -22,6 +22,8 @@ async function errorHandler(ctx, next) {
   } catch (error) {
     const status = error?.status ?? 500;
 
+    console.error(error)
+
     ctx.status = status;
     ctx.body = {
       error: status === 500

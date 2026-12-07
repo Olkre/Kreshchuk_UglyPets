@@ -62,7 +62,8 @@ class LeaderboardActivity : AppCompatActivity() {
                         petObjects.add(
                             Pet(
                                 name = pet.optString("name", "..."),
-                                id = pet.optString("id")
+                                id = pet.optString("id"),
+                                imageUrl = pet.optString("imageUrl")
                             )
                         )
                     }

@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS pets (
   createdAt INTEGER NOT NULL DEFAULT (unixepoch() * 1000),
 
   -- path the photo is served at, e.g. /uploads/12.png
-  imageUrl  TEXT NOT NULL DEFAULT ''
+  imageName  TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS votes (

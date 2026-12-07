@@ -32,7 +32,7 @@ class PetAdapter(private val items: List<Pet>) :
         holder.text.text = pet.name
 
         Picasso.get()
-            .load("${ApiConfig.baseApi}/uploads/${pet.id}")
+            .load("${ApiConfig.baseApi}${pet.imageUrl}")
             .placeholder(android.R.drawable.ic_menu_gallery)
             .error(android.R.drawable.ic_menu_report_image)
             .into(holder.image)

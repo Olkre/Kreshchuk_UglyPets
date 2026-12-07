@@ -1,6 +1,7 @@
 package com.olkre.uglypets
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageView
@@ -113,20 +114,21 @@ class HomeActivity : AppCompatActivity() {
                         ?.takeIf { it.isNotBlank() }
                         ?: "No pet available"
 
-                    if (pet1id != null) {
+                    val pet1Imagepath = pet1?.optString("imageUrl").orEmpty()
+                    val pet2Imagepath = pet2?.optString("imageUrl").orEmpty()
+
+                    if (pet1Imagepath.isNotBlank()) {
                         Picasso.get()
-                            .load("$baseApi/uploads/$pet1id")
-                            .placeholder(android.R.drawable.ic_menu_gallery)
-                            .error(android.R.drawable.ic_menu_report_image)
+                            .load("$baseApi$pet1Imagepath")
                             .into(pet1Image)
                     }
-                    if (pet2id != null) {
+
+                    if (pet2Imagepath.isNotBlank()) {
                         Picasso.get()
-                            .load("$baseApi/uploads/$pet2id")
-                            .placeholder(android.R.drawable.ic_menu_gallery)
-                            .error(android.R.drawable.ic_menu_report_image)
+                            .load("$baseApi$pet2Imagepath")
                             .into(pet2Image)
                     }
+
 
                     val apiClient = ApiClient()
 

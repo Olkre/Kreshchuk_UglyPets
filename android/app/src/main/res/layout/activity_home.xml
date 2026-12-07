@@ -20,8 +20,8 @@
     <TextView
         android:id="@+id/pet2Name"
         android:layout_width="150dp"
-        android:layout_height="150dp"
-        android:layout_marginTop="36dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
         android:layout_marginEnd="56dp"
         android:text="Pet2 name"
         app:layout_constraintEnd_toEndOf="parent"
@@ -94,5 +94,34 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/compareTitle"
         tools:srcCompat="@tools:sample/avatars" />
+
+    <Button
+        android:id="@+id/voteButton1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Vote as uglier"
+        app:layout_constraintStart_toStartOf="@+id/pet1Name"
+        app:layout_constraintTop_toBottomOf="@+id/pet1Name" />
+
+    <Button
+        android:id="@+id/voteButton2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="26dp"
+        android:text="Vote this as uglier"
+        app:layout_constraintStart_toStartOf="@+id/pet2Name"
+        app:layout_constraintTop_toBottomOf="@+id/pet2Name" />
+
+    <Button
+        android:id="@+id/skipButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:text="Skip"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
