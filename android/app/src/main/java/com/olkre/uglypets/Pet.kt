@@ -8,12 +8,14 @@ data class Pet(
     val imageUrl: String,
     val username: String,
     val voteCount: Int = 0
-)
+) {
+    val description: String
+        get() = "Owner: $username\nVotes: $voteCount"
+}
 
 class PetMapping {
-    public fun ApiJsonToPetObject(json: String): Pet {
+    public fun ApiJsonToPetObject(petJson: JSONObject): Pet {
 
-        val petJson = JSONObject(json)
 
         val pet = Pet(
             name = petJson.optString("name", "..."),

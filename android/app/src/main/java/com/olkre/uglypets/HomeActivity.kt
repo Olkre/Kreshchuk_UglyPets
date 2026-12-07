@@ -108,73 +108,43 @@ class HomeActivity : AppCompatActivity() {
             null,
             { response ->
                 val pets = response.optJSONArray("items")
-                val pet1 = pets?.optJSONObject(0)
-                val pet2 = pets?.optJSONObject(1)
+                val pet1json = pets?.optJSONObject(0)
+                val pet2json = pets?.optJSONObject(1)
 
 
-                val pet1id = pet1?.optString("id", "")
-                val pet2id = pet2?.optString("id", "")
 
-                if (!pet1id.isNullOrBlank() || !pet2id.isNullOrBlank()) {
+                if (pet1json != null && pet2json != null) {
+                    val petMapping = PetMapping()
 
-                    pet1Name.text = pet1
-                        ?.optString("name", "")
-                        ?.takeIf { it.isNotBlank() }
-                        ?: "No pet available"
+                    val pet1 = petMapping.ApiJsonToPetObject(pet1json)
+                    val pet2 = petMapping.ApiJsonToPetObject(pet2json)
 
-                    val pet1votesCount = pet1?.optInt("voteCount", 0)
+                    pet1Name.text = pet1.name
 
-                    val pet1owner = pet1?.optJSONObject("owner")
-                    val pet1username = pet1owner?.optString("username")
+                    pet1Description.text = pet1.description
 
-                    pet1Description.text = buildString {
-                        append("Owner: ")
-                        append(pet1username)
-                        append("\nVotes: ")
-                        append(pet1votesCount)
-                    }
+                    pet2Name.text = pet1.name
 
-                    pet2Name.text = pet2?.optString("name", "")
-                        ?.takeIf { it.isNotBlank() }
-                        ?: "No pet available"
+                    pet2Description.text = pet2.description
 
-                    val pet2votesCount = pet2?.optInt("voteCount", 0)
+                    Picasso.get()
+                        .load("$baseApi${pet1.imageUrl}")
+                        .into(pet1Image)
 
-                    val pet2owner = pet2?.optJSONObject("owner")
-                    val pet2username = pet2owner?.optString("username")
-
-                    pet2Description.text = buildString {
-                        append("Owner: ")
-                        append(pet2username)
-                        append("\nVotes: ")
-                        append(pet2votesCount)
-                    }
-
-                    val pet1Imagepath = pet1?.optString("imageUrl").orEmpty()
-                    val pet2Imagepath = pet2?.optString("imageUrl").orEmpty()
-
-                    if (pet1Imagepath.isNotBlank()) {
-                        Picasso.get()
-                            .load("$baseApi$pet1Imagepath")
-                            .into(pet1Image)
-                    }
-
-                    if (pet2Imagepath.isNotBlank()) {
-                        Picasso.get()
-                            .load("$baseApi$pet2Imagepath")
-                            .into(pet2Image)
-                    }
+                    Picasso.get()
+                        .load("$baseApi${pet2.imageUrl}")
+                        .into(pet2Image)
 
 
                     val apiClient = ApiClient()
 
 
                     val voteForPet1 = {
-                        apiClient.submitVote(this, pet1id!!, pet2id!!)
+                        apiClient.submitVote(this, pet1.id, pet2.id)
                         loadPetsComparison()
                     }
                     val voteForPet2 = {
-                        apiClient.submitVote(this, pet2id!!, pet1id!!)
+                        apiClient.submitVote(this, pet2.id, pet1.id)
                         loadPetsComparison()
                     }
 

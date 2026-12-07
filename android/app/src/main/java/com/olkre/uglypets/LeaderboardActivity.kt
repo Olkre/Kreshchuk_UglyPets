@@ -56,12 +56,14 @@ class LeaderboardActivity : AppCompatActivity() {
 
                 val petObjects = mutableListOf<Pet>()
 
+                val petMapping = PetMapping()
+
 
                 if (pets != null) {
                     for (i in 0 until pets.length()) {
                         val pet = pets.optJSONObject(i)
                         petObjects.add(
-                            petMapping.ApiJsonToPetObject(petJson.toString())
+                            petMapping.ApiJsonToPetObject(pet)
                         )
                     }
                 }
