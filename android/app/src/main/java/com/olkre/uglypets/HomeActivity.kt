@@ -68,7 +68,14 @@ class HomeActivity : AppCompatActivity() {
             getSharedPreferences("session", MODE_PRIVATE)
                 .edit {
                     remove("token")
+                    remove("username")
                 }
+
+            // initiate back the main activity so that user would have something to go back to afrer logging out
+            val intent = Intent(this, MainActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
+
             finish()
         }
 

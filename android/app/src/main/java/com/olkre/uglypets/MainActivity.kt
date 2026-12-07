@@ -126,6 +126,9 @@ class MainActivity : AppCompatActivity() {
                 val intent = Intent(this, HomeActivity::class.java)
                 intent.putExtra("username", username)
                 startActivity(intent)
+
+                // complete the sign in itent
+                finish()
             },
             { error ->
                 val message = error.networkResponse?.data?.let {
