@@ -11,7 +11,7 @@ Database:
 The db is located inside /server/data and it is prefilled with some requests to show how the app would work. The /uploads folder contains demo images.
 
 # Feed and voting logic
-The feed shows two pets in similar rating. 
+The feed shows two pets randomly. 
 
 The voting uses the logic based on ELO system, similar to how chess ratings work. I copied the logic from the wikipedia article: https://en.wikipedia.org/wiki/Elo_rating_system#Theory
 
