@@ -209,7 +209,10 @@ router.post('/vote', requireAuth, async (ctx) => {
     .get(ctx.state.userId, loserId, winnerId);
 
   if (previousVote != null || previousVoteFlipped != null) {
-    throw conflict('ALREADY_VOTED', "You already voted for this pair before");
+    //throw conflict('ALREADY_VOTED', "You already voted for this pair before");
+    ctx.status = 200;
+    ctx.body = {};
+    return;
   }
 
   // calculate the ELO score:
@@ -249,9 +252,9 @@ router.post('/vote', requireAuth, async (ctx) => {
 router.get('/leaderboard', requireAuth, (ctx) => {
   const items = ctx.db.prepare(`
     SELECT p.id, p.name, p.voteCount, p.createdAt, p.imageName,
-           u.username
+           owner.username
     FROM pets AS p
-    JOIN users AS u ON u.id = p.ownerId
+    JOIN users AS owner ON owner.id = p.ownerId
     ORDER BY p.rating DESC,
     p.createdAt ASC
     LIMIT 10

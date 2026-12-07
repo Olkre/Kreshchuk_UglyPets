@@ -24,6 +24,9 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var logoutButton: Button
     private lateinit var addpetButton: Button
     private lateinit var leaderboardButton: Button
+    private lateinit var voteButton1: Button
+    private lateinit var voteButton2: Button
+    private lateinit var skipButton: Button
     private lateinit var greetingText: TextView
     private lateinit var pet1Name: TextView
     private lateinit var pet2Name: TextView
@@ -41,6 +44,9 @@ class HomeActivity : AppCompatActivity() {
         logoutButton = findViewById(R.id.logoutButton)
         addpetButton = findViewById(R.id.addpetButton)
         leaderboardButton = findViewById(R.id.leaderboardButton)
+        voteButton1 = findViewById(R.id.voteButton1)
+        voteButton2 = findViewById(R.id.voteButton2)
+        skipButton = findViewById(R.id.skipButton)
         greetingText = findViewById(R.id.greetingText)
         pet1Name = findViewById(R.id.pet1Name)
         pet2Name = findViewById(R.id.pet2Name)
@@ -74,6 +80,10 @@ class HomeActivity : AppCompatActivity() {
         leaderboardButton.setOnClickListener {
             val intent = Intent(this, LeaderboardActivity::class.java)
             startActivity(intent)
+        }
+
+        skipButton.setOnClickListener {
+            loadPetsComparison()
         }
 
         loadPetsComparison()
@@ -112,7 +122,7 @@ class HomeActivity : AppCompatActivity() {
                         ?.takeIf { it.isNotBlank() }
                         ?: "No pet available"
 
-                    val pet1votesCount = pet1?.optInt("votesCount", 0)
+                    val pet1votesCount = pet1?.optInt("voteCount", 0)
 
                     val pet1owner = pet1?.optJSONObject("owner")
                     val pet1username = pet1owner?.optString("username")
@@ -128,7 +138,7 @@ class HomeActivity : AppCompatActivity() {
                         ?.takeIf { it.isNotBlank() }
                         ?: "No pet available"
 
-                    val pet2votesCount = pet2?.optInt("votesCount", 0)
+                    val pet2votesCount = pet2?.optInt("voteCount", 0)
 
                     val pet2owner = pet2?.optJSONObject("owner")
                     val pet2username = pet2owner?.optString("username")
@@ -159,15 +169,19 @@ class HomeActivity : AppCompatActivity() {
                     val apiClient = ApiClient()
 
 
-                    pet1Name.setOnClickListener {
+                    val voteForPet1 = {
                         apiClient.submitVote(this, pet1id!!, pet2id!!)
                         loadPetsComparison()
                     }
-
-                    pet2Name.setOnClickListener {
+                    val voteForPet2 = {
                         apiClient.submitVote(this, pet2id!!, pet1id!!)
                         loadPetsComparison()
                     }
+
+                    pet1Name.setOnClickListener { voteForPet1() }
+                    voteButton1.setOnClickListener { voteForPet1() }
+                    pet2Name.setOnClickListener { voteForPet2() }
+                    voteButton2.setOnClickListener { voteForPet2() }
                 } else {
                     pet1Name.text = "Pets could not be found"
                     pet2Name.text = "Pets could not be found"
@@ -175,6 +189,8 @@ class HomeActivity : AppCompatActivity() {
                     // clear listeners
                     pet1Name.setOnClickListener(null)
                     pet2Name.setOnClickListener(null)
+                    voteButton1.setOnClickListener(null)
+                    voteButton2.setOnClickListener(null)
                 }
 
 

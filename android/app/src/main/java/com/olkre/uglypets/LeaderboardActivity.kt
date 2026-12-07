@@ -63,7 +63,9 @@ class LeaderboardActivity : AppCompatActivity() {
                             Pet(
                                 name = pet.optString("name", "..."),
                                 id = pet.optString("id"),
-                                imageUrl = pet.optString("imageUrl")
+                                imageUrl = pet.optString("imageUrl"),
+                                username = pet.optJSONObject("owner")?.optString("username") ?: "...",
+                                voteCount = pet.optInt("voteCount", 0)
                             )
                         )
                     }

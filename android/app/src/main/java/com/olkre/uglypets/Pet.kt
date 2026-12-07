@@ -4,5 +4,6 @@ data class Pet(
     val name: String,
     val id: String,
     val imageUrl: String,
-    val votesCount: Int = 0
+    val username: String,
+    val voteCount: Int = 0
 )
