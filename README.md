@@ -22,3 +22,9 @@ The expected multi form file upload was complicated to implement on the android 
 
 # Requirements notes
 1.
+
+
+todo:
+1. Write what requirements are different and why
+2. Add basic data and images for prefilled info
+3
