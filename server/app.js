@@ -20,10 +20,6 @@ app.use(bodyParser({ jsonLimit: '7mb' }));
 const router = new Router({ prefix: '/api' });
 const upload = new Router({ prefix: '/uploads' });
 
-router.get('/', (ctx) => {
-  ctx.body = { message: 'Hello, world!' };
-});
-
 // POST /api/auth/login - Sign in
 router.post('/auth/login', async (ctx) => {
   const body = requireObjectBody(ctx.request.body);

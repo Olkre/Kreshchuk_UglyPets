@@ -1,6 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const { badRequest } = require('./errors');
+
 const dir = path.join(__dirname, 'uploads');
 fs.mkdirSync(dir, { recursive: true });
 
@@ -17,7 +19,9 @@ async function save(petId, photo, mimeType) {
 
   const image = Buffer.from(photo, 'base64');
   // check the size
-  if (image.length > 5 * 1024 * 1024) throw fail(413, 'Photo is too large over 5 mb.');
+  if (image.length > 5 * 1024 * 1024)
+    throw badRequest('PHOTO_TOO_LARGE', 'Photo has to be under 5 mb');
+
 
   // save to the dics
   await fs.promises.writeFile(path.join(dir, `${petId}${extension}`), image);

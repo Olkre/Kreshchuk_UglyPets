@@ -39,7 +39,7 @@ class MainActivity : AppCompatActivity() {
         if (!token.isNullOrBlank()) {
             val intent = Intent(this, HomeActivity::class.java)
 
-            if(!savedUsername.isNullOrBlank()) {
+            if (!savedUsername.isNullOrBlank()) {
                 intent.putExtra("username", savedUsername)
             }
             startActivity(intent)
@@ -110,7 +110,7 @@ class MainActivity : AppCompatActivity() {
                         putString("token", token)
                     }
 
-                Toast.makeText(this, "$authType succeeded: $token", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "$authType succeeded!", Toast.LENGTH_SHORT).show()
 
                 // successful auth:
                 val user = response.getJSONObject("user")
@@ -121,7 +121,6 @@ class MainActivity : AppCompatActivity() {
                         putString("token", token)
                         putString("username", username)
                     }
-
 
 
                 val intent = Intent(this, HomeActivity::class.java)

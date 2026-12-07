@@ -20,7 +20,11 @@ CREATE TABLE IF NOT EXISTS votes (
   user_id        INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   winner_id      INTEGER NOT NULL REFERENCES pets (id) ON DELETE CASCADE,
   loser_id       INTEGER NOT NULL REFERENCES pets (id) ON DELETE CASCADE,
-  created_at     INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
+  created_at     INTEGER NOT NULL DEFAULT (unixepoch() * 1000),
+
+  -- prevent dublicate votes for vote integrity
+  UNIQUE (user_id, winner_id, loser_id),
+  UNIQUE (user_id, loser_id, winner_id)
 );
 
 
