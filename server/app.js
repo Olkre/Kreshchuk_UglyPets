@@ -14,7 +14,7 @@ const app = new Koa();
 app.context.db = db;
 
 app.use(errorHandler);
-app.use(bodyParser());
+app.use(bodyParser({ jsonLimit: '7mb' }));
 
 
 const router = new Router({ prefix: '/api' });
@@ -115,7 +115,7 @@ router.get('/pets', requireAuth, (ctx) => {
     .prepare(`
       SELECT id, name, rating, created_at
       FROM pets
-      ORDER BY rating DESC, id DESC
+      ORDER BY created_at DESC, id DESC
     `)
     .all();
 
@@ -126,8 +126,10 @@ router.get('/feed', requireAuth, (ctx) => {
   // find a pair of pets
   const pets = ctx.db
     .prepare(`
-      SELECT id, name
-      FROM pets
+      SELECT p.id, p.name, p.votes_count, p.created_at,
+             u.username
+      FROM pets AS p
+      JOIN users AS u ON u.id = p.user_id
       ORDER BY RANDOM()
       LIMIT 2
     `)
@@ -221,13 +223,15 @@ router.post('/vote', requireAuth, async (ctx) => {
 
 // GET  /api/leaderboard - Get the top 10 pets (auth required)
 router.get('/leaderboard', requireAuth, (ctx) => {
-  const pets = ctx.db
-    .prepare(`
-      SELECT id, name, rating, created_at
-      FROM pets
-      ORDER BY rating DESC, id DESC limit 10
-    `)
-    .all();
+  const pets = ctx.db.prepare(`
+    SELECT p.id, p.name, p.votes_count, p.created_at,
+           u.username
+    FROM pets AS p
+    JOIN users AS u ON u.id = p.user_id
+    ORDER BY p.rating DESC,
+    p.created_at ASC
+    LIMIT 10
+  `).all();
 
   ctx.body = { pets };
 });

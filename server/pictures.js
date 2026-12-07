@@ -12,7 +12,8 @@ async function save(petId, photo, mimeType) {
   else if (mimeType === 'image/png')
     extension = '.png';
   else
-    return
+    throw badRequest('INVALID_PHOTO_TYPE', 'Photo has to be a JPEG or PNG image.');
+
 
   const image = Buffer.from(photo, 'base64');
   // check the size
