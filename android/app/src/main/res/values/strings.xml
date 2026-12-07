@@ -25,5 +25,15 @@
     <string name="leaderboard_title">Leaderboard:</string>
     <string name="pet_name_placeholder">Pet name</string>
     <string name="pet_details_placeholder">Owner: —\nVotes: 0</string>
+    <string name="ok">OK</string>
+    <string name="auth_empty_fields">The password or username can\'t be empty</string>
+    <string name="auth_failed_toast">%1$s failed</string>
+    <string name="auth_succeeded_toast">%1$s succeeded!</string>
+    <string name="auth_failed_fallback">Authentication failed.</string>
+    <string name="auth_failed_title">Auth failed</string>
+    <string name="pet_details_required">Please include the pet\'s name and an image</string>
+    <string name="image_load_failed">Could not read the selected image</string>
+    <string name="upload_failed">Something went wrong during the upload</string>
+    <string name="pet_added_toast">%1$s was added!</string>
 
 </resources>

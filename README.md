@@ -1,6 +1,6 @@
 # How to run
 Server:
-1. Inside "/server" Add ".env" file with JWT_secret value of 32 chars, for example "0123456789abcdef0123456789abcdef"
+1. Inside "/server" Add ".env" file with JWT_SECRET value of 32 chars, for example "0123456789abcdef0123456789abcdef"
 2. Install the npm packages via "npm install"
 3. Run the node.js koa server via "npm start"
 
@@ -34,10 +34,3 @@ Some of the requirements cannot be fulfilled due to differences in the business 
    - in the ELO version, it uses the smart ranking system instead
 6. P1 / B6 - Photo upload as multipart/form-data
    - I use a json with base64 instead. It is simpler, since volley does not natively support. We talked about it on our meeting.
-
-
-
-todo:
-1. Write what requirements are different and why
-2. Add basic data and images for prefilled info
-3. Add 'you already rated everyone" call

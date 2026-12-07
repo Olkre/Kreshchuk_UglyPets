@@ -62,8 +62,8 @@ class AddPetActivity : AppCompatActivity() {
         submitButton.setOnClickListener {
             if (selectedPhotoUri == null || petNameInput.text.isBlank()) {
                 AlertDialog.Builder(this)
-                    .setTitle("Please include the pet's name and an image")
-                    .setPositiveButton("OK", null)
+                    .setTitle(R.string.pet_details_required)
+                    .setPositiveButton(R.string.ok, null)
                     .show()
                 return@setOnClickListener
             }
@@ -73,8 +73,8 @@ class AddPetActivity : AppCompatActivity() {
             val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
             if (bytes == null) {
                 AlertDialog.Builder(this)
-                    .setTitle("failed to an image")
-                    .setPositiveButton("OK", null)
+                    .setTitle(R.string.image_load_failed)
+                    .setPositiveButton(R.string.ok, null)
                     .show()
 
                 return@setOnClickListener
@@ -94,14 +94,18 @@ class AddPetActivity : AppCompatActivity() {
                 "$baseApi/api/pets",
                 body,
                 { response ->
-                    Toast.makeText(this, "$petNameInput.text was added!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.pet_added_toast, petNameInput.text.toString()),
+                        Toast.LENGTH_SHORT
+                    ).show()
 
                     finish()
                 },
                 { error ->
                     AlertDialog.Builder(this)
-                        .setTitle("Something went wrong during the upload")
-                        .setPositiveButton("OK", null)
+                        .setTitle(R.string.upload_failed)
+                        .setPositiveButton(R.string.ok, null)
                         .show()
                 }
             ) {

@@ -81,8 +81,8 @@ class MainActivity : AppCompatActivity() {
         val password = passwordInput.text.toString()
         if (username.isBlank() || password.isBlank()) {
             AlertDialog.Builder(this)
-                .setTitle("The password or username can't be empty")
-                .setPositiveButton("OK", null)
+                .setTitle(R.string.auth_empty_fields)
+                .setPositiveButton(R.string.ok, null)
                 .show()
             return
         }
@@ -101,7 +101,7 @@ class MainActivity : AppCompatActivity() {
             { response ->
                 val token = response.optString("token")
                 if (token.isBlank()) {
-                    Toast.makeText(this, "$authType failed", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.auth_failed_toast, authType), Toast.LENGTH_SHORT).show()
                     return@JsonObjectRequest
                 }
 
@@ -110,7 +110,7 @@ class MainActivity : AppCompatActivity() {
                         putString("token", token)
                     }
 
-                Toast.makeText(this, "$authType succeeded!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.auth_succeeded_toast, authType), Toast.LENGTH_SHORT).show()
 
                 // successful auth:
                 val user = response.getJSONObject("user")
@@ -133,13 +133,13 @@ class MainActivity : AppCompatActivity() {
             { error ->
                 val message = error.networkResponse?.data?.let {
                     JSONObject(String(it, Charsets.UTF_8)).optString("error")
-                } ?: "Authentication failed."
+                } ?: getString(R.string.auth_failed_fallback)
 
 
                 AlertDialog.Builder(this)
-                    .setTitle("Auth failed")
+                    .setTitle(R.string.auth_failed_title)
                     .setMessage(message)
-                    .setPositiveButton("OK", null)
+                    .setPositiveButton(R.string.ok, null)
                     .show()
             },
         )
