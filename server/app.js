@@ -1,7 +1,7 @@
 const Koa = require('koa');
 const Router = require('@koa/router');
 const { requireObjectBody, requireString } = require('./validation');
-const { badRequest, unauthenticated, errorHandler, conflict } = require('./errors');
+const { badRequest, unauthenticated, notFound, errorHandler, conflict } = require('./errors');
 const { bodyParser } = require('@koa/bodyparser');
 const { openDatabase } = require('./db');
 
@@ -105,22 +105,12 @@ router.post('/auth/register', async (ctx) => {
 
 });
 
-// GET  /api/pets - List pets, newest first (auth required)
+// GET  /api/pets - Lists a pair pets  (auth required)
+// NOTE: different from requirements bc its not using a long feed but pair for comparison for tinder-like approach
 router.get('/pets', requireAuth, (ctx) => {
-  const pets = ctx.db
-    .prepare(`
-      SELECT id, name, rating, created_at
-      FROM pets
-      ORDER BY created_at DESC, id DESC
-    `)
-    .all();
 
-  ctx.body = { pets };
-});
-
-router.get('/feed', requireAuth, (ctx) => {
   // find a pair of pets
-  const pets = ctx.db
+  const items = ctx.db
     .prepare(`
       SELECT p.id, p.name, p.votes_count, p.created_at,
              u.username
@@ -131,7 +121,7 @@ router.get('/feed', requireAuth, (ctx) => {
     `)
     .all();
 
-  ctx.body = { pets };
+  ctx.body = { items };
 });
 
 // POST /api/pets - Add a pet with a photo (auth required)
@@ -147,16 +137,20 @@ router.post('/pets', requireAuth, async (ctx) => {
 
   const initialScore = 100;
 
+  try {
+    await pictures.save(pet.id, photo, filetype);
+  }
+  catch {
+    throw badRequest('INVALID_INPUT', 'Image is invalid. It has to be under 5MB and jpg and png type');
+  }
+
   const pet = ctx.db
     .prepare('INSERT INTO pets (name, user_id, rating, votes_count) VALUES (?, ?, ?, 0) RETURNING id, created_at')
     .get(name, ctx.state.userId, initialScore);
 
-  await pictures.save(pet.id, photo, filetype);
 
   ctx.status = 201;
-  ctx.body = {
-    id: pet.id
-  };
+  ctx.body = {};
 });
 
 
@@ -166,9 +160,7 @@ router.post('/vote', requireAuth, async (ctx) => {
   const winnerId = requireString(body.winnerId, 'winnerId');
   const loserId = requireString(body.loserId, 'loserId');
 
-  const pet = ctx.db
-    .prepare('INSERT INTO votes (user_id, winner_id, loser_id) VALUES (?, ?, ?) RETURNING id, created_at')
-    .get(ctx.state.userId, winnerId, loserId);
+  // check if pets exist
 
   // get pet1
   const winnerPet = ctx.db
@@ -185,6 +177,26 @@ router.post('/vote', requireAuth, async (ctx) => {
       FROM pets WHERE id = ?
     `)
     .get(loserId);
+
+  if (winnerId === loserId) {
+    throw badRequest('INVALID_INPUT', "Can't compare the same pets");
+  }
+  if (winnerPet == null || loserPet == null) {
+    throw notFound('NOT_FOUND', "One of the pets does not exist. Please verify");
+  }
+
+  // check if the vote is unique:
+  const previousVote = ctx.db
+    .prepare('SELECT id FROM votes WHERE user_id = ? AND winner_id = ? AND loser_id = ?')
+    .get(ctx.state.userId, winnerId, loserId);
+
+  const previousVoteFlipped = ctx.db
+    .prepare('SELECT id FROM votes WHERE user_id = ? AND winner_id = ? AND loser_id = ?')
+    .get(ctx.state.userId, loserId, winnerId);
+
+  if (previousVote != null || previousVoteFlipped != null) {
+    throw conflict('ALREADY_VOTED', "You already voted for this pair before");
+  }
 
   // calculate the ELO score:
   const exponent = (loserPet.rating - winnerPet.rating) / 400
@@ -210,11 +222,13 @@ router.post('/vote', requireAuth, async (ctx) => {
     `)
     .run(ratingChange, winnerId);
 
+  // store the vote itself
+  const vote = ctx.db
+      .prepare('INSERT INTO votes (user_id, winner_id, loser_id) VALUES (?, ?, ?) RETURNING id, created_at')
+      .get(ctx.state.userId, winnerId, loserId);
 
   ctx.status = 201;
-  ctx.body = {
-    id: pet.id
-  };
+  ctx.body = {  };
 });
 
 // GET  /api/leaderboard -  Get the top 10 pets (auth required)
@@ -231,7 +245,6 @@ router.get('/leaderboard', requireAuth, (ctx) => {
 
   ctx.body = { pets };
 });
-
 
 
 // GET  /uploads/:filename - Retrieve a photo (public)

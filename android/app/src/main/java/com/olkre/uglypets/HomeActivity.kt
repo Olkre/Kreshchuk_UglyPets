@@ -83,7 +83,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     fun loadPetsComparison() {
-        val url = baseApi + "/api/feed"
+        val url = baseApi + "/api/pets"
 
 
         val token = getSharedPreferences("session", MODE_PRIVATE)
@@ -94,7 +94,7 @@ class HomeActivity : AppCompatActivity() {
             url,
             null,
             { response ->
-                val pets = response.optJSONArray("pets")
+                val pets = response.optJSONArray("items")
                 val pet1 = pets?.optJSONObject(0)
                 val pet2 = pets?.optJSONObject(1)
 
@@ -102,42 +102,51 @@ class HomeActivity : AppCompatActivity() {
                 val pet1id = pet1?.optString("id", "")
                 val pet2id = pet2?.optString("id", "")
 
+                if (!pet1id.isNullOrBlank() || !pet2id.isNullOrBlank()) {
 
-                pet1Name.text = pet1
-                    ?.optString("name", "")
-                    ?.takeIf { it.isNotBlank() }
-                    ?: "No pet available"
+                    pet1Name.text = pet1
+                        ?.optString("name", "")
+                        ?.takeIf { it.isNotBlank() }
+                        ?: "No pet available"
 
-                pet2Name.text = pet2?.optString("name", "")
-                    ?.takeIf { it.isNotBlank() }
-                    ?: "No pet available"
+                    pet2Name.text = pet2?.optString("name", "")
+                        ?.takeIf { it.isNotBlank() }
+                        ?: "No pet available"
 
-                if (pet1id != null) {
-                    Picasso.get()
-                        .load("$baseApi/uploads/$pet1id")
-                        .placeholder(android.R.drawable.ic_menu_gallery)
-                        .error(android.R.drawable.ic_menu_report_image)
-                        .into(pet1Image)
-                }
-                if (pet2id != null) {
-                    Picasso.get()
-                        .load("$baseApi/uploads/$pet2id")
-                        .placeholder(android.R.drawable.ic_menu_gallery)
-                        .error(android.R.drawable.ic_menu_report_image)
-                        .into(pet2Image)
-                }
+                    if (pet1id != null) {
+                        Picasso.get()
+                            .load("$baseApi/uploads/$pet1id")
+                            .placeholder(android.R.drawable.ic_menu_gallery)
+                            .error(android.R.drawable.ic_menu_report_image)
+                            .into(pet1Image)
+                    }
+                    if (pet2id != null) {
+                        Picasso.get()
+                            .load("$baseApi/uploads/$pet2id")
+                            .placeholder(android.R.drawable.ic_menu_gallery)
+                            .error(android.R.drawable.ic_menu_report_image)
+                            .into(pet2Image)
+                    }
 
-                val apiClient = ApiClient()
+                    val apiClient = ApiClient()
 
 
-                pet1Name.setOnClickListener {
-                    apiClient.submitVote(this, pet1id!!, pet2id!!)
-                    loadPetsComparison()
-                }
+                    pet1Name.setOnClickListener {
+                        apiClient.submitVote(this, pet1id!!, pet2id!!)
+                        loadPetsComparison()
+                    }
 
-                pet2Name.setOnClickListener {
-                    apiClient.submitVote(this, pet2id!!, pet1id!!)
-                    loadPetsComparison()
+                    pet2Name.setOnClickListener {
+                        apiClient.submitVote(this, pet2id!!, pet1id!!)
+                        loadPetsComparison()
+                    }
+                } else {
+                    pet1Name.text = "Pets could not be found"
+                    pet2Name.text = "Pets could not be found"
+
+                    // clear listeners
+                    pet1Name.setOnClickListener(null)
+                    pet2Name.setOnClickListener(null)
                 }
 
 

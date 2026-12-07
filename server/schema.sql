@@ -12,7 +12,9 @@ CREATE TABLE IF NOT EXISTS pets (
   name           TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 40),
   rating         REAL NOT NULL DEFAULT 100.0,
   votes_count    INTEGER NOT NULL DEFAULT 0,
-  created_at     INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
+  created_at     INTEGER NOT NULL DEFAULT (unixepoch() * 1000),
+
+  photo_filename TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS votes (
