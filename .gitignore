@@ -11,3 +11,5 @@ server/.env
 server/data/uglypets.db.bak
 server/data/uglypets.db-wal
 server/data/uglypets.db-shm
+server/.DS_Store
+.DS_Store

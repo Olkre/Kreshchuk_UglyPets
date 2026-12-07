@@ -1,37 +1,38 @@
--- Users and hashed login sessions for the pet-voting app.
+-- Users, pets and votes for the pet-voting app.
+-- Column names are camelCase to match the JSON the API sends and receives.
 
 CREATE TABLE IF NOT EXISTS users (
-  id            INTEGER PRIMARY KEY,
-  username      TEXT NOT NULL UNIQUE COLLATE NOCASE,
-  password_hash TEXT NOT NULL
+  id           INTEGER PRIMARY KEY,
+  username     TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  passwordHash TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS pets (
-  id             INTEGER PRIMARY KEY,
-  user_id        INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  name           TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 40),
-  rating         REAL NOT NULL DEFAULT 100.0,
-  votes_count    INTEGER NOT NULL DEFAULT 0,
-  created_at     INTEGER NOT NULL DEFAULT (unixepoch() * 1000),
+  id        INTEGER PRIMARY KEY,
+  ownerId   INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  name      TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 40),
+  rating    REAL NOT NULL DEFAULT 100.0,
+  voteCount INTEGER NOT NULL DEFAULT 0,
+  createdAt INTEGER NOT NULL DEFAULT (unixepoch() * 1000),
 
-  photo_filename TEXT NOT NULL DEFAULT ''
+  -- path the photo is served at, e.g. /uploads/12.png
+  imageUrl  TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS votes (
-  id             INTEGER PRIMARY KEY,
-  user_id        INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  winner_id      INTEGER NOT NULL REFERENCES pets (id) ON DELETE CASCADE,
-  loser_id       INTEGER NOT NULL REFERENCES pets (id) ON DELETE CASCADE,
-  created_at     INTEGER NOT NULL DEFAULT (unixepoch() * 1000),
+  id        INTEGER PRIMARY KEY,
+  userId    INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  winnerId  INTEGER NOT NULL REFERENCES pets (id) ON DELETE CASCADE,
+  loserId   INTEGER NOT NULL REFERENCES pets (id) ON DELETE CASCADE,
+  createdAt INTEGER NOT NULL DEFAULT (unixepoch() * 1000),
 
   -- prevent dublicate votes for vote integrity
-  UNIQUE (user_id, winner_id, loser_id),
-  UNIQUE (user_id, loser_id, winner_id)
+  UNIQUE (userId, winnerId, loserId),
+  UNIQUE (userId, loserId, winnerId)
 );
 
-
 CREATE TABLE IF NOT EXISTS sessions (
-  token_hash TEXT PRIMARY KEY,
-  user_id    INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  expires_at INTEGER NOT NULL
+  tokenHash TEXT PRIMARY KEY,
+  userId    INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  expiresAt INTEGER NOT NULL
 );

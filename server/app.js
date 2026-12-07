@@ -36,7 +36,7 @@ router.post('/auth/login', async (ctx) => {
 
   // check if the username exists
   const user = ctx.db
-    .prepare('SELECT id, username, password_hash FROM users WHERE username = ?')
+    .prepare('SELECT id, username, passwordHash FROM users WHERE username = ?')
     .get(username);
 
   if (!user) {
@@ -48,7 +48,7 @@ router.post('/auth/login', async (ctx) => {
 
   const bcrypt = require('bcryptjs');
 
-  if (!(await bcrypt.compare(password, user.password_hash))) {
+  if (!(await bcrypt.compare(password, user.passwordHash))) {
     // throw unauthenticated('Wrong username or password.');
     ctx.status = 401;
     ctx.body = { error: 'Wrong username or password' };
@@ -94,7 +94,7 @@ router.post('/auth/register', async (ctx) => {
   const passwordHash = await bcrypt.hash(password, 12);
 
   const user = ctx.db
-    .prepare('INSERT INTO users (username, password_hash) VALUES (?, ?) RETURNING id, username')
+    .prepare('INSERT INTO users (username, passwordHash) VALUES (?, ?) RETURNING id, username')
     .get(username, passwordHash);
 
   ctx.status = 201
@@ -112,10 +112,10 @@ router.get('/pets', requireAuth, (ctx) => {
   // find a pair of pets
   const items = ctx.db
     .prepare(`
-      SELECT p.id, p.name, p.votes_count, p.created_at,
+      SELECT p.id, p.name, p.voteCount, p.createdAt,
              u.username
       FROM pets AS p
-      JOIN users AS u ON u.id = p.user_id
+      JOIN users AS u ON u.id = p.ownerId
       ORDER BY RANDOM()
       LIMIT 2
     `)
@@ -145,7 +145,7 @@ router.post('/pets', requireAuth, async (ctx) => {
   }
 
   const pet = ctx.db
-    .prepare('INSERT INTO pets (name, user_id, rating, votes_count) VALUES (?, ?, ?, 0) RETURNING id, created_at')
+    .prepare('INSERT INTO pets (name, ownerId, rating, voteCount) VALUES (?, ?, ?, 0) RETURNING id, createdAt')
     .get(name, ctx.state.userId, initialScore);
 
 
@@ -165,7 +165,7 @@ router.post('/vote', requireAuth, async (ctx) => {
   // get pet1
   const winnerPet = ctx.db
     .prepare(`
-      SELECT id, rating, votes_count
+      SELECT id, rating, voteCount
       FROM pets WHERE id = ?
     `)
     .get(winnerId);
@@ -173,7 +173,7 @@ router.post('/vote', requireAuth, async (ctx) => {
   // get pet2
   const loserPet = ctx.db
     .prepare(`
-      SELECT id, rating, votes_count
+      SELECT id, rating, voteCount
       FROM pets WHERE id = ?
     `)
     .get(loserId);
@@ -187,11 +187,11 @@ router.post('/vote', requireAuth, async (ctx) => {
 
   // check if the vote is unique:
   const previousVote = ctx.db
-    .prepare('SELECT id FROM votes WHERE user_id = ? AND winner_id = ? AND loser_id = ?')
+    .prepare('SELECT id FROM votes WHERE userId = ? AND winnerId = ? AND loserId = ?')
     .get(ctx.state.userId, winnerId, loserId);
 
   const previousVoteFlipped = ctx.db
-    .prepare('SELECT id FROM votes WHERE user_id = ? AND winner_id = ? AND loser_id = ?')
+    .prepare('SELECT id FROM votes WHERE userId = ? AND winnerId = ? AND loserId = ?')
     .get(ctx.state.userId, loserId, winnerId);
 
   if (previousVote != null || previousVoteFlipped != null) {
@@ -211,20 +211,20 @@ router.post('/vote', requireAuth, async (ctx) => {
   // apply rating to loser
   ctx.db
     .prepare(`
-      UPDATE pets SET rating = rating - ?, votes_count = votes_count + 1 WHERE id = ?
+      UPDATE pets SET rating = rating - ?, voteCount = voteCount + 1 WHERE id = ?
     `)
     .run(ratingChange, loserId);
 
   // apply rating to winner
   ctx.db
     .prepare(`
-      UPDATE pets SET rating = rating + ?, votes_count = votes_count + 1 WHERE id = ?
+      UPDATE pets SET rating = rating + ?, voteCount = voteCount + 1 WHERE id = ?
     `)
     .run(ratingChange, winnerId);
 
   // store the vote itself
   const vote = ctx.db
-      .prepare('INSERT INTO votes (user_id, winner_id, loser_id) VALUES (?, ?, ?) RETURNING id, created_at')
+      .prepare('INSERT INTO votes (userId, winnerId, loserId) VALUES (?, ?, ?) RETURNING id, createdAt')
       .get(ctx.state.userId, winnerId, loserId);
 
   ctx.status = 201;
@@ -234,12 +234,12 @@ router.post('/vote', requireAuth, async (ctx) => {
 // GET  /api/leaderboard -  Get the top 10 pets (auth required)
 router.get('/leaderboard', requireAuth, (ctx) => {
   const pets = ctx.db.prepare(`
-    SELECT p.id, p.name, p.votes_count, p.created_at,
+    SELECT p.id, p.name, p.voteCount, p.createdAt,
            u.username
     FROM pets AS p
-    JOIN users AS u ON u.id = p.user_id
+    JOIN users AS u ON u.id = p.ownerId
     ORDER BY p.rating DESC,
-    p.created_at ASC
+    p.createdAt ASC
     LIMIT 10
   `).all();
 
