@@ -33,7 +33,9 @@ async function save(photo, mimeType) {
 }
 
 function open(filename) {
-  const imagePath = path.join(dir, filename);
+  const imagePath = path.join(dir, path.basename(filename));
+
+
 
   if (!fs.existsSync(imagePath)) return null;
 

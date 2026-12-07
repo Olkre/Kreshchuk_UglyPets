@@ -252,7 +252,7 @@ router.post('/vote', requireAuth, async (ctx) => {
 router.get('/leaderboard', requireAuth, (ctx) => {
   const items = ctx.db.prepare(`
     SELECT p.id, p.name, p.voteCount, p.createdAt, p.imageName,
-           owner.username
+           owner.username, owner.id
     FROM pets AS p
     JOIN users AS owner ON owner.id = p.ownerId
     ORDER BY p.rating DESC,

@@ -1,5 +1,7 @@
 package com.olkre.uglypets
 
+import org.json.JSONObject
+
 data class Pet(
     val name: String,
     val id: String,
@@ -7,3 +9,22 @@ data class Pet(
     val username: String,
     val voteCount: Int = 0
 )
+
+class PetMapping {
+    public fun ApiJsonToPetObject(json: String): Pet {
+
+        val petJson = JSONObject(json)
+
+        val pet = Pet(
+            name = petJson.optString("name", "..."),
+            id = petJson.optString("id", ""),
+            imageUrl = petJson.optString("imageUrl", ""),
+            username = petJson.optJSONObject("owner")
+                ?.optString("username", "")
+                .orEmpty(),
+            voteCount = petJson.optInt("voteCount", 0)
+        )
+
+        return pet
+    }
+}

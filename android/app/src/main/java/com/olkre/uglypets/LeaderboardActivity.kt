@@ -56,17 +56,12 @@ class LeaderboardActivity : AppCompatActivity() {
 
                 val petObjects = mutableListOf<Pet>()
 
+
                 if (pets != null) {
                     for (i in 0 until pets.length()) {
                         val pet = pets.optJSONObject(i)
                         petObjects.add(
-                            Pet(
-                                name = pet.optString("name", "..."),
-                                id = pet.optString("id"),
-                                imageUrl = pet.optString("imageUrl"),
-                                username = pet.optJSONObject("owner")?.optString("username") ?: "...",
-                                voteCount = pet.optInt("voteCount", 0)
-                            )
+                            petMapping.ApiJsonToPetObject(petJson.toString())
                         )
                     }
                 }
